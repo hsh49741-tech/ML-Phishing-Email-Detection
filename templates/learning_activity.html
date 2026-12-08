@@ -1,0 +1,17 @@
+{% extends "account_base.html" %}
+{% set title_key = 'checklist.title' if activity == 'checklist' else 'workspace.game' %}
+{% set account_heading_in_content = true %}
+{% block extra_styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/security_checklist.css' if activity == 'checklist' else 'css/spot_the_phish.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/learning.css') }}">
+{% endblock %}
+{% block content %}
+    <div class="pg-learning">
+        <a class="btn btn-ghost" href="{{ url_for('workspace_awareness') }}">{{ msg('public.awareness') }}</a>
+        {% if activity == 'checklist' %}{% include "_security_checklist.html" %}{% else %}{% include "_spot_the_phish.html" %}{% endif %}
+    </div>
+{% endblock %}
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/awareness_progress.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/security_checklist.js' if activity == 'checklist' else 'js/spot_the_phish.js') }}" defer></script>
+{% endblock %}

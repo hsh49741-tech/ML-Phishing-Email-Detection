@@ -1,0 +1,84 @@
+{% extends "account_base.html" %}
+{% set title_key = 'dashboard.title' %}
+{% set heading_key = 'ux.dashboard_welcome' %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% macro risk_label(value) -%}
+    {% if value in known_risks %}{{ term_msg('classification', value) }}{% else %}{{ msg('classification.unknown') }}{% endif %}
+{%- endmacro %}
+
+{% block content %}
+<section class="account-panel dashboard-start" aria-labelledby="pgDashboardStart">
+    <div>
+        <h2 id="pgDashboardStart">{{ msg('ux.dashboard_start') }}</h2>
+        <p>{{ msg('ux.dashboard_start_help') }}</p>
+    </div>
+    <div class="dashboard-actions">
+        <a class="btn btn-primary" href="{{ url_for('home') }}#pgAnalyzer">{{ msg('ux.analyze_email') }}</a>
+        {% if total %}<a class="btn" href="{{ url_for('history') }}">{{ msg('dashboard.open_history') }}</a>{% endif %}
+    </div>
+</section>
+<div class="dashboard-grid{{ ' dashboard-grid-empty' if not total }}">
+    <section class="account-panel dashboard-risk" aria-labelledby="dashboard-risk-title">
+        <div class="dashboard-summary-head">
+            <h2 id="dashboard-risk-title">{{ msg('ux.dashboard_activity') }}</h2>
+            <p>{{ msg('dashboard.total') }} <strong><bdi dir="ltr" id="dashboard-total">{{ total }}</bdi></strong></p>
+        </div>
+        {% if total %}
+        <ul class="dashboard-distribution">
+            {% for key, label, count in categories %}
+            <li class="dashboard-risk-{{ key }}">
+                <div>
+                    <span id="dashboard-risk-{{ key }}">{{ risk_label(label) }}</span>
+                    <bdi dir="ltr">{{ count }} / {{ total }}</bdi>
+                </div>
+                <meter min="0" max="{{ total }}" value="{{ count }}" aria-labelledby="dashboard-risk-{{ key }}"></meter>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="dashboard-empty">{{ msg('history.empty') }} {{ msg('ux.dashboard_empty') }}</p>
+        {% endif %}
+    </section>
+    {% if recent %}
+    <section class="account-panel dashboard-recent" aria-labelledby="dashboard-recent-title">
+        <h2 id="dashboard-recent-title">{{ msg('ux.dashboard_recent') }}</h2>
+        <ul class="dashboard-recent-list">
+            {% for row in recent %}
+            <li>
+                <strong>{{ risk_label(row['risk_level']) }}</strong>
+                {% if row['created_at'] %}<time dir="ltr">{{ row['created_at'] }} UTC</time>
+                {% else %}<span>{{ msg('history.not_recorded') }}</span>{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+    {% if peak %}
+    <section class="card pg-dash-trend" aria-labelledby="pgActivityTitle">
+        <div class="card-header"><div><h2 class="card-title" id="pgActivityTitle">{{ msg('appearance.activity') }}</h2><p class="card-subtitle">{{ msg('appearance.activity_period') }}</p></div></div>
+        <div class="card-body">
+            <div class="pg-dash-bars" aria-hidden="true">
+                {% for day, count in days %}<div><span style="--bar: {{ (count / peak * 100)|round(1) }}%"></span></div>{% endfor %}
+            </div>
+            <div class="pg-dash-axis" aria-hidden="true"><bdi dir="ltr">{{ days[0][0] }}</bdi><bdi dir="ltr">{{ days[-1][0] }}</bdi></div>
+            <details class="disclosure">
+                <summary>{{ msg('appearance.activity_table') }}</summary>
+                <div class="disclosure-body table-wrap"><table class="table">
+                    <thead><tr><th scope="col">{{ msg('history.date') }}</th><th scope="col">{{ msg('dashboard.total') }}</th></tr></thead>
+                    <tbody>{% for day, count in days %}<tr><td><bdi dir="ltr">{{ day }}</bdi></td><td>{{ count }}</td></tr>{% endfor %}</tbody>
+                </table></div>
+            </details>
+        </div>
+    </section>
+    {% endif %}
+</div>
+<nav class="dashboard-shortcuts" aria-label="{{ t('ux.tools') }}" data-i18n-aria-label="ux.tools">
+    <a class="btn" href="{{ url_for('bulk_analysis.page') }}">{{ msg('ux.bulk_nav') }}</a>
+    {% if config.get('ENABLE_SAVED_ANALYSIS_REPORTS') %}<a class="btn" href="{{ url_for('history', scope='saved') }}">{{ msg('appearance.saved_reports') }}</a>{% endif %}
+    <a class="btn" href="{{ url_for('public_site.awareness') }}">{{ msg('public.awareness') }}</a>
+</nav>
+{% endblock %}

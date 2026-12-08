@@ -1,0 +1,224 @@
+#pgSpotGame {
+  --pg-spot-line: #3b566f;
+  --pg-spot-surface: #0d1b2b;
+  --pg-spot-missed: #f1c081;
+  margin-block-start: 24px;
+  padding: clamp(14px, 2.75vw, 30px);
+  border: 1px solid var(--pg-shell-line);
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 74% 0%, #2655644f, transparent 56%), var(--pg-luxe-glass);
+  color: var(--pg-shell-text);
+  box-shadow: var(--pg-luxe-shadow), var(--pg-luxe-sheen);
+  overflow-wrap: anywhere;
+}
+
+#pgSpotGame [hidden] { display: none; }
+#pgSpotGame :is(button, summary, h3):focus-visible {
+  outline: 2px solid var(--pg-shell-accent);
+  outline-offset: 3px;
+}
+
+#pgSpotTitle {
+  margin: 0;
+  font-size: clamp(1.55rem, 3vw, 2.2rem);
+  line-height: 1.2;
+}
+
+.pg-spot-header p {
+  margin: 7px 0 15px;
+  color: var(--pg-shell-muted);
+  font-size: .94rem;
+  line-height: 1.5;
+}
+
+.pg-spot-stats {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  color: var(--pg-shell-muted);
+  font-size: .81rem;
+  line-height: 1.4;
+}
+
+#pgGameLevel { color: var(--pg-shell-accent); }
+#pgGameBar {
+  display: block;
+  inline-size: 100%;
+  block-size: 6px;
+  margin: 7px 0 16px;
+  accent-color: var(--pg-luxe-mint);
+}
+
+.pg-spot-message {
+  min-inline-size: 0;
+  border: 1px solid #507485;
+  border-radius: 11px;
+  background: #0b1929;
+  box-shadow: 0 12px 24px #02081242;
+}
+
+.pg-spot-inbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px clamp(13px, 2.3vw, 25px);
+  border-radius: 10px 10px 0 0;
+  border-block-end: 1px solid var(--pg-spot-line);
+  background: #132b3f;
+  color: var(--pg-shell-accent);
+  font-size: .84rem;
+  font-weight: 650;
+}
+
+.pg-spot-message-body { padding: clamp(13px, 2.3vw, 25px); }
+.pg-spot-subject-label, .pg-spot-sender { color: var(--pg-shell-muted); font-size: .83rem; }
+#pgGameSubject {
+  margin: 3px 0 12px;
+  font-size: clamp(1.15rem, 2.3vw, 1.65rem);
+  line-height: 1.25;
+}
+
+#pgGameSender {
+  color: var(--pg-shell-text);
+  font-family: Consolas, monospace;
+}
+
+#pgGameBody {
+  margin: 13px 0 12px;
+  padding-block-start: 13px;
+  border-block-start: 1px solid #293e53;
+  font-size: 1rem;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.pg-spot-link {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+  padding: 4px 8px;
+  border: 1px dashed var(--pg-spot-line);
+  border-radius: 5px;
+  color: var(--pg-shell-muted);
+  font-size: .79rem;
+  line-height: 1.45;
+}
+
+#pgGameLinkText { color: var(--pg-shell-text); font-weight: 650; }
+#pgSpotGame mark { background: #2c4a4e; color: #e4fff3; border-radius: 3px; }
+
+.pg-spot-decision { margin-block-start: 15px; }
+#pgGameDecisionTitle { margin: 0 0 8px; font-size: .94rem; }
+.pg-spot-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pg-spot-choices button, #pgGameNext {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 46px;
+  padding: 8px 12px;
+  border: 1px solid var(--pg-spot-line);
+  border-radius: 8px;
+  background: var(--pg-spot-surface);
+  color: var(--pg-shell-text);
+  font-weight: 750;
+}
+
+.pg-spot-choices button:hover:enabled { border-color: var(--pg-shell-accent); background: #19394a; }
+.pg-spot-choices button:disabled { color: var(--pg-shell-muted); cursor: default; }
+.pg-spot-choices button[aria-pressed="true"] {
+  border-color: var(--pg-shell-accent);
+  background: #19394a;
+  color: var(--pg-shell-text);
+  box-shadow: inset 0 -2px 0 var(--pg-shell-accent);
+}
+
+#pgSpotGame svg {
+  flex: 0 0 18px;
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#pgGameFeedback[data-outcome] {
+  margin-block-start: 11px;
+  padding: 10px 13px;
+  border: 1px solid #456d68;
+  border-inline-start: 3px solid var(--pg-luxe-mint);
+  border-radius: 8px;
+  background: #122c36;
+  color: var(--pg-luxe-mint);
+}
+
+#pgGameFeedback[data-outcome="incorrect"] {
+  border-inline-start-color: var(--pg-spot-missed);
+  color: var(--pg-spot-missed);
+}
+
+#pgGameFeedback p { margin: 4px 0 0; color: var(--pg-shell-text); font-size: .94rem; line-height: 1.55; }
+#pgGameNext { margin-block-start: 12px; border-color: #79bdbb; background: #183947; color: #b5f3ec; }
+#pgGameNext:hover { background: #204757; }
+
+.pg-spot-recap-header {
+  padding: 13px clamp(12px, 2vw, 22px);
+  border: 1px solid #507485;
+  border-radius: 9px;
+  background: #142b3d;
+}
+
+#pgGameRecapTitle { margin: 0; color: var(--pg-luxe-mint); font-size: clamp(1.2rem, 2.4vw, 1.6rem); }
+#pgGameFinal { margin: 5px 0; font-weight: 750; }
+.pg-spot-recap-header p:last-child { margin: 0; color: var(--pg-shell-muted); font-size: .91rem; line-height: 1.5; }
+.pg-spot-rounds { display: grid; gap: 7px; margin: 10px 0 0; padding: 0; list-style: none; }
+.pg-spot-recap-round {
+  padding: 9px 12px;
+  border: 1px solid var(--pg-spot-line);
+  border-radius: 8px;
+  background: var(--pg-spot-surface);
+}
+
+.pg-spot-round-heading { display: flex; align-items: baseline; gap: 5px 9px; flex-wrap: wrap; }
+.pg-spot-round-heading h4 { min-inline-size: 0; margin: 0; font-size: .94rem; }
+.pg-spot-round-number, .pg-spot-round-outcome { font-size: .78rem; font-weight: 700; }
+.pg-spot-round-number { color: var(--pg-shell-muted); font-variant-numeric: tabular-nums; }
+.pg-spot-round-outcome { margin-inline-start: auto; color: var(--pg-luxe-mint); }
+.pg-spot-recap-round[data-outcome="incorrect"] .pg-spot-round-outcome { color: var(--pg-spot-missed); }
+.pg-spot-recap-round dl { display: flex; flex-wrap: wrap; gap: 5px 20px; margin: 5px 0 0; font-size: .84rem; }
+.pg-spot-recap-round dl > div { display: flex; flex-wrap: wrap; gap: 2px 6px; }
+.pg-spot-recap-round dt { color: var(--pg-shell-muted); }
+.pg-spot-recap-round dd { margin: 0; font-weight: 650; }
+.pg-spot-recap-round summary {
+  inline-size: fit-content;
+  min-block-size: 44px;
+  padding-block: 12px;
+  color: var(--pg-shell-accent);
+  cursor: pointer;
+  font-size: .84rem;
+  font-weight: 650;
+}
+.pg-spot-recap-round details p { margin: 0 0 4px; color: var(--pg-shell-text); font-size: .88rem; line-height: 1.5; }
+
+@media (max-width: 460px) {
+  .pg-spot-round-heading h4 { flex: 1 1 calc(100% - 2rem); }
+  .pg-spot-round-outcome { margin-inline-start: 0; }
+  .pg-spot-recap-round dl { display: grid; gap: 3px; }
+  #pgGameNext { inline-size: 100%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(html[data-motion-active="full"]) .pg-spot-choices button {
+    transition: background-color 140ms ease-out, border-color 140ms ease-out;
+  }
+  :where(html[data-motion-active="full"]) #pgGameFeedback[data-outcome] {
+    animation: pg-spot-feedback-in 160ms ease-out;
+  }
+}
+
+@keyframes pg-spot-feedback-in {
+  from { opacity: .8; }
+}

@@ -1,0 +1,48 @@
+<div id="pgUploadPanel" class="pg-upload-panel" hidden
+     data-screenshot-url="{{ url_for('analysis_upload.extract', method='screenshot') }}"
+     data-eml-url="{{ url_for('analysis_upload.extract', method='eml', metadata=1) }}"
+     data-msg-url="{{ url_for('analysis_upload.extract', method='msg', metadata=1) }}">
+    <form id="pgExtractEmail">
+        <p id="pgUploadHint" class="sub">{{ msg('upload.screenshot_help') }}</p>
+        <p id="pgScreenshotPaste" class="sub" tabindex="0" hidden>{{ msg('shell.paste_screenshot') }}</p>
+        <div class="pg-extract-actions">
+            <label class="pg-file-control" for="pgEmailFile">
+                <span class="pg-file-action" id="pgFileAction" data-i18n="upload.screenshot_file_label">{{ t('upload.screenshot_file_label') }}</span>
+                <bdi id="pgFileName" dir="auto" hidden></bdi>
+            </label>
+            <input type="file" id="pgEmailFile" aria-labelledby="pgFileAction" aria-describedby="pgUploadHint pgFileName" required>
+            <button class="pg-small-button" type="submit">{{ msg('upload.extract') }}</button>
+        </div>
+    </form>
+    <p class="pg-upload-status" id="pgUploadStatus" role="status" aria-live="polite"></p>
+    <p class="sub pg-upload-retained" id="pgUploadRetained" hidden>{{ msg('upload.draft_retained') }}</p>
+    <section class="pg-upload-review" id="pgUploadReview" aria-labelledby="pgReviewTitle" hidden>
+        <header class="pg-upload-review-header">
+            <h3 id="pgReviewTitle" tabindex="-1">{{ msg('upload.review_title') }}</h3>
+            <p class="pg-review-source">
+                <span>{{ msg('upload.source_file') }}</span>
+                <bdi id="pgReviewSourceName" dir="auto"></bdi>
+            </p>
+        </header>
+        <p id="pgReviewHelp" class="sub">{{ msg('upload.review_help') }}</p>
+        <dl id="pgUploadFields"></dl>
+        <details class="pg-file-metadata" id="pgImportMetadata" hidden>
+            <summary>{{ msg('upload.metadata_title') }}</summary>
+            <p class="sub">{{ msg('upload.metadata_disclaimer') }}</p>
+            <dl id="pgMetadataHeaders"></dl>
+            <h4>{{ msg('upload.metadata_attachments') }}</h4>
+            <p class="sub" id="pgMetadataEmpty">{{ msg('upload.metadata_no_attachments') }}</p>
+            <ul id="pgMetadataAttachments"></ul>
+            <p class="sub" id="pgMetadataLimited" hidden>{{ msg('upload.metadata_limited') }}</p>
+        </details>
+        <p class="sub" id="pgOcrFocused" hidden>{{ msg('upload.ocr_focused') }}</p>
+        <details class="pg-ocr-transcript" id="pgOcrTranscript" hidden>
+            <summary>{{ msg('upload.ocr_transcript') }}</summary>
+            <p class="sub" id="pgTranscriptHint">{{ msg('upload.ocr_transcript_help') }}</p>
+            <p class="sub" id="pgTranscriptLimit" hidden>{{ msg('upload.ocr_transcript_limit') }}</p>
+            <textarea id="pgTranscriptText" dir="auto" readonly rows="5"
+                      aria-label="{{ t('upload.ocr_transcript') }}" data-i18n-aria-label="upload.ocr_transcript"
+                      aria-describedby="pgTranscriptHint"></textarea>
+        </details>
+    </section>
+</div>

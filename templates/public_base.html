@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="{{ language() }}" dir="{{ 'rtl' if language() == 'ar' else 'ltr' }}" data-motion="{{ motion() }}">
+<head>
+  {% include "_theme_head.html" %}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t(title_key) }} | PhishGuard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/frontend.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/public.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app_shell.css') }}">
+  {% include "_localization.html" %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cyber_buddy.css') }}">
+  <script src="{{ url_for('static', filename='js/cyber_buddy.js') }}" defer></script>
+  {% if account_authenticated %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace_navigation.css') }}">
+    <script src="{{ url_for('static', filename='js/workspace_navigation.js') }}" defer></script>
+  {% endif %}
+  <script src="{{ url_for('static', filename='js/app_shell.js') }}" defer></script>
+  {% block styles %}{% endblock %}
+</head>
+<body class="pg-public"{% if public_page == 'landing' %} data-pg-home{% endif %} data-title-key="{{ title_key }}" data-title-suffix=" | PhishGuard">
+  <a class="skip-link" href="#public-main">{{ msg('workspace.skip') }}</a>
+  {% include "_public_header.html" %}
+  <main id="public-main" tabindex="-1">{% block content %}{% endblock %}</main>
+  {% include "_public_footer.html" %}
+  {% include "_cyber_buddy.html" %}
+</body>
+</html>

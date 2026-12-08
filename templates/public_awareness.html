@@ -1,0 +1,6 @@
+{% extends "public_base.html" %}
+{% set title_key = 'public.awareness' %}
+{% block styles %}
+<script src="{{ url_for('static', filename='js/awareness_progress.js') }}" defer></script>
+{% endblock %}
+{% block content %}{% include "_awareness_content.html" %}{% endblock %}

@@ -1,0 +1,8 @@
+<footer class="app-footer pg-workspace-footer">
+    <span>{{ msg('public.copyright') }}</span>
+    <nav class="footer-links" aria-label="{{ t('public.resources') }}" data-i18n-aria-label="public.resources">
+        {% for topic in ('privacy', 'terms', 'support') %}
+        <a href="{{ url_for('public_site.information', topic=topic) }}">{{ msg('reference.' ~ topic) }}</a>
+        {% endfor %}
+    </nav>
+</footer>

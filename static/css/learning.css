@@ -1,0 +1,26 @@
+/* Existing learning activities use workspace tokens on their dedicated pages. */
+.pg-learning {
+  --pg-shell-line: var(--border-strong);
+  --pg-shell-text: var(--text);
+  --pg-shell-muted: var(--text-2);
+  --pg-shell-accent: var(--primary-text);
+  --pg-shell-inset: var(--surface-2);
+  --pg-shell-surface: var(--surface);
+  --pg-luxe-glass: var(--surface);
+  --pg-luxe-shadow: var(--shadow-sm);
+  --pg-luxe-sheen: none;
+  --pg-luxe-mint: var(--success-text);
+  display: grid; gap: 12px; max-inline-size: 880px; margin-inline: auto;
+}
+.pg-learning > a { justify-self: start; }
+.pg-learning :is(#pgChecklist,#pgSpotGame) { margin: 0; color: var(--text); background: var(--surface); }
+.pg-learning #pgChecklist :is(.pg-check-row,.pg-checklist-meter),
+.pg-learning #pgSpotGame :is(.pg-spot-message,.pg-spot-inbox,.pg-spot-choices button,#pgGameNext,.pg-spot-rounds > li) {
+  color: var(--text); background: var(--surface-2); border-color: var(--border-strong); box-shadow: none;
+}
+.pg-learning #pgChecklist .pg-check-row:has(input:checked),
+.pg-learning #pgChecklist #pgChecklistCompletion { background: var(--success-soft); }
+.pg-learning #pgSpotGame .pg-spot-choices button:hover:enabled,
+.pg-learning #pgSpotGame .pg-spot-choices button[aria-pressed="true"] { background: var(--primary-soft); }
+.pg-learning #pgSpotGame mark { color: var(--warning-text); background: var(--warning-soft); }
+.pg-learning :is(#pgChecklistTitle,#pgSpotTitle) { font-size: var(--fs-2xl); }

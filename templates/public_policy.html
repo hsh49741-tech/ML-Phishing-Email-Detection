@@ -1,0 +1,36 @@
+{% extends "public_base.html" %}
+{% from "_public_components.html" import page_hero with context %}
+{% set title_key = 'reference.' ~ topic %}
+{% block content %}
+{{ page_hero(title_key, title_key ~ '_lead') }}
+<section class="section page-body">
+  <div class="container">
+    <article class="prose pg-policy-document">
+      <p class="alert alert-info">{{ msg('policy.draft') }}</p>
+      <nav class="pg-policy-toc" aria-label="{{ t('policy.contents') }}" data-i18n-aria-label="policy.contents">
+        <h2>{{ msg('policy.contents') }}</h2>
+        <ol>
+          {% for section in sections %}<li><a href="#{{ section }}">{{ msg('policy.' ~ section) }}</a></li>{% endfor %}
+        </ol>
+      </nav>
+      {% for section in sections %}
+      <section id="{{ section }}">
+        <h2>{{ loop.index }}. {{ msg('policy.' ~ section) }}</h2>
+        <p>{{ msg('policy.' ~ section ~ '_copy') if section != 'choices' or not config.get('ENABLE_ACCOUNT_DELETION') else msg('completion.policy_deletion') }}</p>
+        {% if section == 'cookies' %}<p>{{ msg('completion.policy_voice') }}</p>{% endif %}
+      </section>
+      {% endfor %}
+      <div class="hero-actions">
+        {% for endpoint, label in actions %}
+        <a class="btn{{ ' btn-primary' if loop.first else '' }}" href="{{ url_for(endpoint) }}">{{ msg(label) }}</a>
+        {% endfor %}
+      </div>
+      <nav class="pg-policy-related" aria-label="{{ t('public.resources') }}" data-i18n-aria-label="public.resources">
+        {% for other in ('privacy', 'terms', 'acceptable-use', 'security', 'support') if other|replace('-', '_') != topic %}
+        <a href="{{ url_for('public_site.information', topic=other) }}">{{ msg('reference.' ~ other|replace('-', '_')) }}</a>
+        {% endfor %}
+      </nav>
+    </article>
+  </div>
+</section>
+{% endblock %}

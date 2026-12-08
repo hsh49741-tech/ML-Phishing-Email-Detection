@@ -1,0 +1,59 @@
+<section class="panel" id="pgSpotGame" aria-labelledby="pgSpotTitle">
+  <header class="pg-spot-header">
+    <h2 id="pgSpotTitle">{{ msg('workspace.game') }}</h2>
+    <p>{{ msg('game.intro') }}</p>
+  </header>
+  <div class="pg-spot-stats">
+    <strong id="pgGameLevel"></strong>
+    <span id="pgGamePoints"></span>
+    <span id="pgGameXP"></span>
+    <span id="pgGameStreak"></span>
+  </div>
+  <progress id="pgGameBar" aria-label="{{ t('game.progress') }}" data-i18n-aria-label="game.progress" value="0"></progress>
+
+  <div id="pgGamePractice">
+    <article class="pg-spot-message" aria-labelledby="pgGameSubject">
+      <div class="pg-spot-inbox">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg>
+        {{ msg('game.inbox') }}
+      </div>
+      <div class="pg-spot-message-body">
+        <div class="pg-spot-subject-label">{{ msg('guest.subject') }}</div>
+        <h3 id="pgGameSubject" tabindex="-1" dir="auto"></h3>
+        <div class="pg-spot-sender">
+          {{ msg('game.from') }} <bdi id="pgGameSender" dir="ltr"></bdi>
+        </div>
+        <p id="pgGameBody" dir="auto"></p>
+        <div class="pg-spot-link">
+          <span id="pgGameLinkLabel"></span>
+          <bdi id="pgGameLinkText" dir="auto"></bdi>
+        </div>
+      </div>
+    </article>
+
+    <section class="pg-spot-decision" aria-labelledby="pgGameDecisionTitle">
+      <h3 id="pgGameDecisionTitle">{{ msg('game.decision') }}</h3>
+      <div class="pg-spot-choices" id="pgGameChoices">
+        <button type="button" data-choice="safe" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 20 6v5c0 4-3 7-8 10-5-3-8-6-8-10V6z M8 12l3 3 5-5"/></svg>
+          {{ msg('game.safe') }}
+        </button>
+        <button type="button" data-choice="phish" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 4 9 15H3z M12 10v3 M12 16h.01"/></svg>
+          {{ msg('game.phishing') }}
+        </button>
+      </div>
+      <div id="pgGameFeedback" role="status" aria-atomic="true"></div>
+    </section>
+  </div>
+
+  <section id="pgGameRecap" class="pg-spot-recap" aria-labelledby="pgGameRecapTitle" hidden>
+    <header class="pg-spot-recap-header">
+      <h3 id="pgGameRecapTitle" tabindex="-1">{{ msg('game.results') }}</h3>
+      <p id="pgGameFinal"></p>
+      <p>{{ msg('game.reminder') }}</p>
+    </header>
+    <ol class="pg-spot-rounds" id="pgGameRecapRounds" role="list"></ol>
+  </section>
+  <button type="button" id="pgGameNext" hidden>{{ msg('game.next') }}</button>
+</section>

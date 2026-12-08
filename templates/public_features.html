@@ -1,0 +1,38 @@
+{% extends "public_base.html" %}
+{% from "_frontend_macros.html" import ui_icon %}
+{% from "_public_components.html" import page_hero, feature, next_action with context %}
+{% set title_key = 'public.features' %}
+{% block content %}
+{{ page_hero('public.features_heading', 'public.features_lead') }}
+<section class="section page-body"><div class="container stack-lg">
+  {% for icon, heading, copy, details in [
+      ('scan-eye','public.engine','public.engine_copy',['sender','links','content','ml']),
+      ('files','public.import','public.import_copy',['review','ocr','metadata'])] %}
+    <div class="split split-top pg-feature-detail">
+      <section>{{ ui_icon(icon) }}<h2>{{ msg(heading) }}</h2><p>{{ msg(copy) }}</p></section>
+      <ul class="checklist checklist-plain">
+        {% for key in details %}
+        <li>{{ ui_icon('check') }}<div><strong>{{ msg('public.' ~ key) }}</strong><p>{{ msg('public.' ~ key ~ '_copy') }}</p></div></li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endfor %}
+  <div class="feature-grid">
+    {{ feature('gauge','score.title','public.score_copy') }}
+    {{ feature('clipboard-list','public.findings','public.findings_copy') }}
+    {{ feature('bot','chat.title','public.assistant_copy') }}
+    {{ feature('files','bulk.title','public.bulk_copy') }}
+    {{ feature('history','public.archive','public.archive_copy') }}
+    {{ feature('file-text','public.pdf','public.pdf_copy') }}
+    {{ feature('layout-dashboard','dashboard.title','public.dashboard_copy') }}
+    {{ feature('graduation-cap','public.awareness','public.awareness_lead') }}
+    {{ feature('shield-half','public.admin','public.admin_copy') }}
+    {{ feature('languages','reference.languages','reference.languages_copy') }}
+  </div>
+  <div class="grid-2">
+    <section class="card"><div class="card-body prose stack"><h2>{{ msg('reference.guest_scope') }}</h2><p>{{ msg('reference.guest_note') }}</p></div></section>
+    <section class="card"><div class="card-body prose stack"><h2>{{ msg('public.account_only') }}</h2><p>{{ msg('reference.member_tools') }}</p></div></section>
+  </div>
+  {{ next_action() }}
+</div></section>
+{% endblock %}

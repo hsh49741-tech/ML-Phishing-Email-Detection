@@ -1,0 +1,23 @@
+/* Shared header keeps authentication screens visually connected to the public site. */
+.pg-auth { display: block; padding: 0; background: var(--bg); }
+.pg-auth .auth-main { display: block; min-block-size: 0; padding: clamp(18px, 4vw, 46px) 16px; }
+.pg-auth .auth-card {
+  width: min(100%, 440px); margin-inline: auto; padding: clamp(16px, 4vw, 28px);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.pg-auth .auth-main h1 { font-size: var(--fs-2xl); line-height: var(--lh-heading); letter-spacing: var(--tracking-display); font-weight: var(--fw-strong); }
+.pg-auth .auth-intro { font-size: var(--fs-base); margin-block-end: 20px; }
+.pg-auth .auth-form input { min-height: 44px; color: var(--text); }
+.pg-auth .auth-form input::placeholder { color: var(--text-3); }
+.pg-auth .auth-field label { font-size: var(--fs-base); }
+.pg-auth .auth-form .auth-submit { min-height: 44px; }
+.pg-auth .auth-password { position: relative; }
+.pg-auth .auth-password input { padding-inline-end: 5.2rem; }
+.pg-auth .auth-password-toggle { position: absolute; inset-inline-end: 5px; min-height: 32px; min-width: 35px; padding: 5px; border: 0; background: transparent; color: var(--text-2); }
+.pg-auth .auth-password-toggle:hover { background: var(--surface-3); }
+.pg-auth .auth-footer { border-block-start: 1px solid var(--border); text-align: center; }
+.pg-auth .auth-guest-entry a { display: inline-block; min-height: 44px; padding: 10px; }
+.pg-auth .auth-foot { display: flex; justify-content: center; gap: 14px; margin-block-start: 14px; }
+.pg-auth .auth-foot a { color: var(--text-3); }
+.pg-auth a:hover { color: var(--primary-text); }

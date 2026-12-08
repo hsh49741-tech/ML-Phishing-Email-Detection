@@ -1,0 +1,7 @@
+{% macro ui_icon(name, classes='') -%}
+<svg class="pg-ui-icon {{ classes }}" aria-hidden="true" focusable="false"><use href="{{ url_for('static', filename='reference/icons/sprite.svg', _anchor='i-' ~ name) }}"></use></svg>
+{%- endmacro %}
+
+{% macro brand(href) -%}
+<a class="brand" href="{{ href }}"><img src="{{ url_for('static', filename='reference/img/logo-mark.svg') }}" alt="" width="28" height="28"><bdi dir="ltr">PhishGuard</bdi></a>
+{%- endmacro %}

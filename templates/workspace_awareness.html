@@ -1,0 +1,12 @@
+{% extends "account_base.html" %}
+{% set title_key = 'public.awareness_heading' %}
+{% set account_heading_in_content = true %}
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/public.css') }}">
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/awareness_progress.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="pg-public pg-workspace-awareness">{% include "_awareness_content.html" %}</div>
+{% endblock %}

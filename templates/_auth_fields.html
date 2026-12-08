@@ -1,0 +1,15 @@
+{% macro password_field(id, label, autocomplete, min_length=None, hint=None, placeholder=None, max_length=None) -%}
+    <div class="auth-field">
+        <label for="{{ id }}">{{ msg(label) }}</label>
+        <div class="auth-password">
+            <input id="{{ id }}" name="{{ id }}" type="password" dir="ltr" autocomplete="{{ autocomplete }}"
+                   {% if min_length %}minlength="{{ min_length }}"{% endif %}
+                   {% if max_length %}maxlength="{{ max_length }}"{% endif %}
+                   {% if hint %}aria-describedby="{{ id }}-hint"{% endif %}
+                   {% if placeholder %}placeholder="{{ t(placeholder) }}" data-i18n-placeholder="{{ placeholder }}"{% endif %} required>
+            <button type="button" class="auth-password-toggle" aria-controls="{{ id }}"
+                    data-password-label="{{ label }}" hidden>{{ t('auth.show') }}</button>
+        </div>
+        {% if hint %}<p class="auth-hint" id="{{ id }}-hint">{{ msg(hint) }}</p>{% endif %}
+    </div>
+{%- endmacro %}

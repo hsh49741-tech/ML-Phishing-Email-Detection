@@ -1,0 +1,139 @@
+/*!
+ * PhishGuard — Security Awareness Center (guides, Spot the Phish, checklist).
+ * © 2026 PhishGuard by Safa Al Amri. All rights reserved.
+ * Uses tokens from phishguard.css. Logical properties only (LTR and RTL); no physical left/right.
+ */
+
+/* ---------- Page structure ---------- */
+.aw-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--space-6); align-items: start; }
+@media (max-width: 1100px) { .aw-layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* Context line above a heading (parent page, position, reading time). Plain text, no pill. */
+.aw-context { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--fs-sm); color: var(--text-3); margin-block-end: var(--space-3); }
+.aw-context a { color: var(--text-2); }
+.aw-context a:hover { color: var(--text); }
+.page-hero .aw-context { margin-block-end: var(--space-4); }
+.page-hero .aw-context + h1 { margin-block-start: 0; }
+
+.aw-section-head h2 { font-size: var(--fs-xl); }
+.aw-section-head p { color: var(--text-2); margin-block-start: var(--space-2); max-width: 72ch; }
+
+/* Introduction with the mascot (awareness is one of the few places it may appear). */
+.aw-intro { display: flex; gap: var(--space-4); align-items: flex-start; }
+.aw-intro img { flex: none; width: 48px; height: 48px; }
+.aw-intro h2 { font-size: var(--fs-lg); font-weight: var(--fw-medium); }
+.aw-intro p { color: var(--text-2); max-width: 78ch; }
+
+/* ---------- Figures (progress summary, round results): one surface, hairline separators ---------- */
+.aw-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+.aw-figures > div { padding-inline: var(--space-5); border-inline-start: 1px solid var(--border); min-width: 0; }
+.aw-figures > div:first-child { padding-inline-start: 0; border-inline-start: 0; }
+.aw-figures dt { font-size: var(--fs-sm); color: var(--text-2); }
+.aw-figures dd { margin: 0; }
+.aw-figure { font-size: var(--fs-2xl); font-weight: var(--fw-medium); line-height: 1.3; margin-block-start: var(--space-1) !important; font-variant-numeric: tabular-nums; color: var(--text); }
+.aw-figure-meta { font-size: var(--fs-xs); color: var(--text-3); margin-block-start: 2px !important; }
+@media (max-width: 700px) {
+  .aw-figures { grid-template-columns: minmax(0, 1fr); }
+  .aw-figures > div { padding-inline: 0; border-inline-start: 0; padding-block: var(--space-3); border-block-start: 1px solid var(--border); }
+  .aw-figures > div:first-child { padding-block-start: 0; border-block-start: 0; }
+}
+
+/* Round statistics in the Spot the Phish aside: 2 x 2, no nested cards. */
+.aw-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); margin: 0; }
+.aw-stats > div { min-width: 0; }
+.aw-stats dt { font-size: var(--fs-sm); color: var(--text-2); }
+.aw-stats dd { margin: 0; }
+.aw-stat-value { font-size: var(--fs-xl); font-weight: var(--fw-medium); font-variant-numeric: tabular-nums; color: var(--text); margin-block-start: 2px !important; }
+.aw-stat-meta { font-size: var(--fs-xs); color: var(--text-3); }
+
+/* ---------- Practice modules ---------- */
+.module-card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); }
+.module-card h3 { font-size: var(--fs-lg); }
+
+/* ---------- Guide list (hub) ---------- */
+.aw-guide-list { list-style: none; margin: 0; padding: 0; overflow: hidden; }
+.aw-guide { position: relative; display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; gap: var(--space-2) var(--space-4); align-items: baseline; padding: var(--space-4) var(--space-5); border-block-end: 1px solid var(--border); transition: background-color var(--dur-fast) var(--ease); }
+.aw-guide:last-child { border-block-end: 0; }
+.aw-guide:hover { background: var(--surface-2); }
+.aw-guide-num { font-size: var(--fs-md); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.aw-guide-main h3 { font-size: var(--fs-md); font-weight: var(--fw-medium); }
+.aw-guide-main h3 a { color: var(--text); }
+.aw-guide-main h3 a::after { content: ""; position: absolute; inset: 0; } /* whole row opens the guide */
+.aw-guide-main h3 a:focus-visible { outline: none; }
+.aw-guide:focus-within { box-shadow: inset 0 0 0 2px var(--primary); }
+.aw-guide-main p { font-size: var(--fs-sm); color: var(--text-2); margin-block-start: var(--space-1); max-width: 80ch; }
+.aw-guide-meta { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; }
+@media (max-width: 700px) {
+  .aw-guide { grid-template-columns: 1.5rem minmax(0, 1fr); padding-inline: var(--space-4); }
+  .aw-guide-meta { grid-column: 2; flex-wrap: wrap; white-space: normal; }
+}
+
+/* ---------- Guide page ---------- */
+.aw-prose ul, .aw-prose ol { padding-inline-start: 1.25em; }
+.aw-prose li::marker { color: var(--text-3); }
+.aw-prose code { font-size: 0.875em; padding: 1px 4px; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text); overflow-wrap: anywhere; }
+.aw-prose .alert ul { margin: 0; }
+.aw-toc { padding-block-end: var(--space-4); margin-block-end: var(--space-2); border-block-end: 1px solid var(--border); }
+.aw-toc > p { font-size: var(--fs-sm); color: var(--text-3); }
+.aw-toc ol { margin-block: var(--space-2) 0; font-size: var(--fs-base); gap: var(--space-1); }
+.aw-pager { display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.aw-pager .btn { max-width: 100%; height: auto; min-height: 36px; padding-block: 6px; white-space: normal; text-align: start; }
+
+/* Side navigation lists (all guides, related guides) */
+.aw-nav { display: grid; gap: 2px; padding: var(--space-2); }
+.aw-nav-link { display: flex; align-items: baseline; gap: var(--space-2); padding: 8px 10px; border-radius: var(--radius); color: var(--text-2); font-size: var(--fs-sm); }
+.aw-nav-link:hover { background: var(--surface-3); color: var(--text); text-decoration: none; }
+.aw-nav-link[aria-current="page"] { background: var(--surface-3); color: var(--text); font-weight: var(--fw-medium); }
+.aw-nav-num { flex: none; min-width: 1.25em; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.aw-nav-link .icon { align-self: center; }
+
+/* Plain list with a bold lead-in (tips, what to check) */
+.aw-list { margin: 0; padding-inline-start: 1.25em; display: grid; gap: var(--space-2); color: var(--text-2); }
+.aw-list li::marker { color: var(--text-3); }
+.aw-list strong { color: var(--text); font-weight: var(--fw-medium); }
+
+/* ---------- Spot the Phish ---------- */
+.training-label { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--text-3); }
+.sim-email { border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface-2); overflow: hidden; }
+.sim-email-head { padding: var(--space-3) var(--space-4); border-block-end: 1px solid var(--border); display: grid; gap: var(--space-1); font-size: var(--fs-sm); color: var(--text-2); }
+.sim-email-head strong { color: var(--text); }
+.sim-row { display: flex; gap: var(--space-2); align-items: baseline; min-width: 0; }
+.sim-label { flex: none; min-width: 5.5em; color: var(--text-3); }
+.sim-value { min-width: 0; overflow-wrap: anywhere; }
+.sim-row .sim-value.cluster { gap: var(--space-1); }
+/* Attachment names are part of the exercise: they wrap inside the chip instead of being clipped by the card. */
+.sim-value .badge.aw-file { min-width: 0; max-width: 100%; height: auto; min-height: 22px; padding-block: 3px; white-space: normal; line-height: 1.4; }
+.sim-value .badge.aw-file bdi { min-width: 0; overflow-wrap: anywhere; }
+.sim-email-body { padding: var(--space-4); white-space: pre-wrap; line-height: 1.65; color: var(--text); unicode-bidi: plaintext; text-align: start; }
+:root[lang="ar"] .sim-email-body { line-height: 1.85; }
+/* Simulated links isolate their own direction (dir="auto" from awareness.js): Arabic text stays RTL, URLs stay LTR. */
+.sim-link { display: inline-block; padding: 1px 6px; border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); color: var(--primary-text); font-size: var(--fs-sm); cursor: help; unicode-bidi: isolate; overflow-wrap: anywhere; max-width: 100%; }
+.sim-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.choice-row .btn { height: 48px; font-size: var(--fs-md); }
+.feedback { border-radius: var(--radius); padding: 14px var(--space-4); border: 1px solid var(--border); color: var(--text-2); }
+.feedback.correct { background: var(--success-soft); border-color: color-mix(in srgb, var(--success) 35%, var(--border)); }
+.feedback.incorrect { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 35%, var(--border)); }
+.feedback-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--text); }
+.feedback-head .icon { flex: none; }
+.feedback-head .badge { margin-inline-start: auto; }
+.feedback > p { color: var(--text); }
+.feedback h4 { font-size: var(--fs-base); color: var(--text); }
+.feedback ul { margin-block-start: var(--space-2); padding-inline-start: 1.25em; display: grid; gap: var(--space-1); }
+.feedback .mono, .aw-prose .mono { font-size: 0.875em; }
+/* Short technical values in training text (domains, addresses) stay on one line; very narrow screens may wrap them. */
+.aw-tech { white-space: nowrap; }
+@media (max-width: 420px) { .aw-tech { white-space: normal; overflow-wrap: anywhere; } }
+#spot-review details.disclosure > summary .badge { flex: none; }
+
+/* ---------- Checklist ---------- */
+.check-list-items { display: grid; gap: 0; }
+.check-item { display: flex; gap: var(--space-3); padding: 14px var(--space-1); border-block-end: 1px solid var(--border); }
+.check-item:last-child { border-block-end: 0; }
+.check-item p { font-size: var(--fs-sm); color: var(--text-3); margin-block-start: 2px; }
+
+@media (max-width: 560px) {
+  .sim-label { min-width: 4.5em; }
+  .choice-row .btn { height: 44px; }
+  .aw-intro img { width: 40px; height: 40px; }
+}

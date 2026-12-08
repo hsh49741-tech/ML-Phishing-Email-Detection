@@ -1,0 +1,4 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='css/localization.css') }}">
+<script src="{{ url_for('localization_catalogue') }}"></script>
+<script src="{{ url_for('static', filename='js/localization.js') }}" data-cookie="{{ language_cookie }}"
+        {% if settings_ready() %}data-settings-url="{{ url_for('account.settings') }}" data-settings-csrf="{{ settings_csrf_token() }}"{% endif %}></script>

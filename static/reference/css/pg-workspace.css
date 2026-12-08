@@ -1,0 +1,216 @@
+/*!
+ * PhishGuard — workspace pages: dashboard and charts, bulk analysis, history, reports, profile and settings.
+ * © 2026 PhishGuard by Safa Al Amri. All rights reserved.
+ * Uses tokens from phishguard.css. Logical properties only (LTR and RTL); no physical left/right.
+ */
+
+/* ---------- Upload areas (bulk and import) ---------- */
+.dropzone { position: relative; border: 1.5px dashed var(--border-strong); border-radius: var(--radius-lg); padding: 32px 20px; text-align: center; background: var(--surface-2); transition: border-color var(--dur-fast), background-color var(--dur-fast); cursor: pointer; display: grid; justify-items: center; gap: 10px; }
+.dropzone:hover, .dropzone.is-over { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 6%, var(--surface-2)); }
+.dropzone input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.dropzone .feature-icon .icon { width: 24px; height: 24px; color: var(--text-3); }
+.file-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); font-size: var(--fs-sm); max-width: 100%; }
+.wizard { display: flex; gap: 8px 0; counter-reset: wz; margin: 0 0 20px; padding: 0; list-style: none; flex-wrap: wrap; }
+.wizard-step { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--text-3); padding-inline-end: 16px; margin-inline-end: 16px; border-inline-end: 1px solid var(--border); }
+.wizard-step:last-child { border-inline-end: 0; }
+.wizard-step b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-xs); font-weight: var(--fw-medium); background: var(--surface-3); color: var(--text-2); }
+.wizard-step.is-done b { background: var(--success-soft); color: var(--success-text); }
+.wizard-step.is-current { color: var(--text); font-weight: var(--fw-medium); }
+.wizard-step.is-current b { background: var(--primary); color: var(--on-primary); }
+.row-invalid td { background: color-mix(in srgb, var(--danger) 5%, transparent); }
+.preview-cell { max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.queue-table td { vertical-align: middle; }
+.queue-name { overflow-wrap: anywhere; }
+
+/* ---------- Charts and distributions ---------- */
+.chart-box { position: relative; height: 280px; }
+/* WebKit reports the canvas's free space as a margin in right-to-left layout, which stops Chart.js from resizing it;
+   an absolutely positioned canvas takes the box size in every engine and direction. */
+.chart-box > canvas { position: absolute; inset-block-start: 0; inset-inline-start: 0; }
+.chart-box.sm { height: 200px; }
+/* minmax(0, 1fr): the canvas must not set the column's minimum width, or the card scrolls sideways at 320 px (WCAG 1.4.10). */
+.chart-card .card-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.chart-table { margin-block-start: 4px; }
+.chart-legend { display: flex; gap: 8px 16px; flex-wrap: wrap; font-size: var(--fs-sm); color: var(--text-2); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.chart-legend b { font-weight: var(--fw-medium); color: var(--text); }
+/* Series colours (validated chart tokens); always shown next to a label. */
+.swatch-good { background: var(--chart-good); }
+.swatch-warning { background: var(--chart-warning); }
+.swatch-critical { background: var(--chart-critical); }
+.dist-bar { display: flex; height: 10px; border-radius: 4px; overflow: hidden; gap: 2px; background: transparent; }
+.dist-bar span { display: block; height: 100%; min-width: 0; }
+.dist-rows { display: grid; gap: 10px; margin-block-start: 16px; }
+.dist-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; font-size: var(--fs-sm); }
+.dist-row .val { font-weight: var(--fw-medium); font-variant-numeric: tabular-nums; color: var(--text); }
+.dist-row .pct { color: var(--text-3); font-variant-numeric: tabular-nums; min-width: 44px; text-align: end; }
+/* Risk counts per batch: icon, short text label and number (never a coloured dot alone). */
+.risk-counts { display: inline-flex; gap: 14px; }
+.risk-counts > span { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.risk-counts .icon { width: 14px; height: 14px; }
+.risk-counts b { font-weight: var(--fw-medium); color: var(--text); }
+.bar-list { display: grid; gap: 10px; }
+.bar-list-row { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 4px 12px; font-size: var(--fs-sm); }
+.bar-list-row .track { grid-column: 1 / -1; height: 6px; background: var(--surface-3); border-radius: 3px; overflow: hidden; }
+.bar-list-row .track span { display: block; height: 100%; background: var(--chart-1); border-start-end-radius: 3px; border-end-end-radius: 3px; }
+.bar-list-row .num { text-align: end; font-weight: var(--fw-medium); font-variant-numeric: tabular-nums; }
+.range-filter { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+.range-filter a { padding: 6px 12px; font-size: var(--fs-sm); color: var(--text-2); border-inline-end: 1px solid var(--border); white-space: nowrap; }
+.range-filter a:last-child { border-inline-end: 0; }
+.range-filter a:hover { background: var(--surface-3); text-decoration: none; }
+.range-filter a[aria-current="true"] { background: var(--surface-3); color: var(--text); font-weight: var(--fw-medium); }
+
+/* ---------- Shared workspace layout helpers ---------- */
+/* Screen-reader text (.sr-only, position: absolute) inside a scrolling table must stay inside the scroll container;
+   without a containing block it escapes and widens the whole page. Candidate for .table-wrap in phishguard.css. */
+.table-wrap { position: relative; }
+.section-title { display: flex; align-items: center; gap: 8px; font-size: var(--fs-md); font-weight: var(--fw-strong); margin-block-end: var(--space-3); }
+.section-title .icon { width: 16px; height: 16px; }
+.page-head-main { min-width: 0; max-width: 100%; }
+.page-title-wide { max-width: min(820px, 100%); }
+/* Items are separated by space only (no "·" characters), so a wrapped line never starts with a separator. */
+.meta-line { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; row-gap: 2px; }
+.meta-line .icon { display: inline-block; vertical-align: -2px; }
+.meta-line .meta-file { max-width: 100%; }
+.grid-top { align-items: start; }
+.footer-spread { justify-content: space-between; }
+.empty-sm { padding: 24px 20px; }
+.min-width-0 { min-width: 0; }
+.cell-email a.row-link { display: block; }
+/* A cell that takes the remaining width of a narrow table and truncates instead of widening it. */
+.table td.cell-fill { width: 100%; max-width: 0; }
+/* Text cut with an ellipsis keeps its own direction (dir="auto" for people's text, dir="ltr" for technical values), so
+   the start stays visible; alignment still follows the page through match-parent. */
+.truncate[dir], .preview-cell[dir], .cell-main[dir], .cell-sub[dir], h1[dir="auto"] { text-align: -webkit-match-parent; text-align: match-parent; }
+.cell-file .cell-main { white-space: normal; overflow-wrap: anywhere; }
+.cell-file { max-width: 200px; }
+.cell-detected { max-width: 280px; }
+.cell-reason { max-width: 220px; }
+.cell-narrow { max-width: 180px; }
+.cell-progress { min-width: 140px; }
+.file-cell { max-width: 200px; }
+.kv-compact { font-size: var(--fs-sm); }
+.kv-compact > dt, .kv-compact > dd { padding-block: 6px; }
+.kv > dd.num { text-align: end; font-variant-numeric: tabular-nums; }
+.table-wrap + .kv { border-block-start: 1px solid var(--border); }
+.kv code { padding: 1px 6px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); }
+
+/* Definition row of counts (batch progress, upload review): one surface, hairline separators, no nested tiles. */
+.summary-row { display: flex; flex-wrap: wrap; margin: 0; overflow: hidden; }
+.summary-row > div { flex: 1 0 128px; padding: 12px 20px; border-block-end: 1px solid var(--border); border-inline-end: 1px solid var(--border); margin-block-end: -1px; margin-inline-end: -1px; min-width: 0; }
+.summary-row dt { font-size: var(--fs-xs); color: var(--text-3); }
+.summary-row dd { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-medium); font-variant-numeric: tabular-nums; color: var(--text); }
+.card-body + .summary-row, .summary-row + .summary-note { border-block-start: 1px solid var(--border); }
+/* Secondary processing details in one caption line under a progress bar (label, then the figure). */
+.progress-caption { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; font-size: var(--fs-sm); color: var(--text-3); }
+.progress-caption > div { display: inline-flex; align-items: baseline; gap: 6px; }
+.progress-caption dd { margin: 0; color: var(--text-2); font-weight: var(--fw-medium); font-variant-numeric: tabular-nums; }
+.summary-note { padding: 10px 20px; }
+
+/* Split button: main download in the default report language, menu for another language. */
+.split-btn { display: inline-flex; }
+.split-btn > .btn:first-child { border-start-end-radius: 0; border-end-end-radius: 0; }
+.split-btn > .split-toggle { inline-size: 30px; border-start-start-radius: 0; border-end-start-radius: 0; margin-inline-start: -1px; }
+.split-btn > .split-toggle.btn-sm { inline-size: 26px; }
+.split-btn > .btn-primary.split-toggle { border-inline-start-color: color-mix(in srgb, var(--on-primary) 30%, var(--primary)); }
+.split-btn .menu { min-width: 220px; }
+.menu-group-label { padding: 6px 10px 4px; font-size: var(--fs-xs); color: var(--text-3); }
+.menu-group-label:not(:first-child), .menu-group + .menu-group > .menu-group-label { border-block-start: 1px solid var(--border); margin-block-start: 6px; padding-block-start: 10px; }
+.menu-item-note { margin-inline-start: auto; font-size: var(--fs-xs); color: var(--text-3); }
+
+/* ---------- Dashboard ---------- */
+.figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--border); overflow: hidden; }
+.figure { background: var(--surface); padding: 16px 20px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.figure-label { font-size: var(--fs-sm); color: var(--text-2); }
+.figure-value { font-size: 1.75rem; font-weight: var(--fw-medium); line-height: 1.25; font-variant-numeric: tabular-nums; color: var(--text); }
+.figure-value small { font-size: var(--fs-md); color: var(--text-3); font-weight: var(--fw-regular); margin-inline-start: 2px; }
+.figure-meta { font-size: var(--fs-xs); color: var(--text-3); }
+.dash-grid { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+.dash-empty { padding-block: 56px; }
+.dash-empty .btn-ghost { margin-block-start: 0; }
+
+/* ---------- History ---------- */
+.toolbar-more { display: contents; }
+.toolbar-field { display: inline-flex; align-items: center; gap: 6px; }
+.toolbar-label { font-size: var(--fs-sm); color: var(--text-2); white-space: nowrap; }
+.input-date { width: auto; }
+.filters-toggle { display: none; }
+.check-cell { display: grid; place-items: center; min-inline-size: 32px; min-block-size: 32px; margin: -6px; cursor: pointer; }
+.m-label { display: none; }
+.history-table .cell-email { max-width: 300px; }
+.history-table .d-time { display: block; }
+/* The row actions stay visible at the inline end when the table scrolls sideways. */
+.history-table .col-actions { position: sticky; inset-inline-end: 0; background: var(--surface); box-shadow: -8px 0 8px -8px rgba(0, 0, 0, 0.18); }
+:root[dir="rtl"] .history-table .col-actions { box-shadow: 8px 0 8px -8px rgba(0, 0, 0, 0.18); }
+
+/* ---------- Bulk analysis ---------- */
+.bulk-grid { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; }
+.detail-grid { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; }
+.how-list { margin: 0; padding: 0; list-style: none; counter-reset: how; display: grid; gap: 14px; }
+.how-list li { counter-increment: how; display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 12px; }
+.how-list li::before { content: counter(how); grid-row: span 2; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-xs); font-weight: var(--fw-medium); background: var(--surface-3); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.how-list h4 { font-size: var(--fs-base); font-weight: var(--fw-medium); }
+.how-list p { font-size: var(--fs-sm); color: var(--text-3); margin-block-start: 2px; }
+
+/* ---------- Account: profile and settings ---------- */
+.form-wide { max-width: 860px; }
+.form-narrow { max-width: 560px; }
+.fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; min-width: 0; }
+.fieldset > legend { padding: 0; margin-block-end: 8px; }
+.switch-top { align-items: flex-start; }
+.switch-top input { margin-block-start: 2px; }
+.stack-xs { display: flex; flex-direction: column; gap: 2px; }
+.card-danger { border-color: color-mix(in srgb, var(--danger) 35%, var(--border)); }
+.profile-grid { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+.avatar-lg { width: 56px; height: 56px; font-size: var(--fs-lg); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .dash-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bulk-grid, .detail-grid, .profile-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  /* Long titles (an email subject is evidence) wrap to three lines on phones instead of a one-line ellipsis. */
+  .page-title-wide.truncate { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+  .figure { padding: 12px 16px; }
+  .figure-value { font-size: 1.5rem; }
+  .page-actions .range-filter { inline-size: 100%; }
+  .page-actions .range-filter a { flex: 1 1 0; text-align: center; padding-inline: 6px; }
+
+  /* Tables marked .row-list become rows of stacked values (no sideways scrolling). */
+  .row-list, .row-list tbody { display: block; }
+  .row-list thead { display: none; }
+  .row-list tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 14px; border-block-end: 1px solid var(--border); }
+  .row-list tbody tr:last-child { border-block-end: 0; }
+  .row-list td { border: 0; padding: 0; background: none !important; }
+  .row-list td.c-email { flex: 1 1 100%; max-width: none; min-width: 0; }
+  .row-list td.c-date { margin-inline-start: auto; }
+  .row-list td.col-actions { width: auto; }
+  .row-list .m-label, .history-table .m-label { display: inline; font-weight: var(--fw-regular); color: var(--text-3); font-size: var(--fs-xs); }
+
+  /* History filters: search stays visible; the other filters open with the "Filters" button. */
+  .history-toolbar .input-icon { flex: 1 1 160px; max-width: none; }
+  .history-toolbar.js-collapsible .filters-toggle { display: inline-flex; }
+  .history-toolbar.js-collapsible:not(.is-open) .toolbar-more { display: none; }
+  .history-toolbar .toolbar-more > .select, .history-toolbar .toolbar-field { flex: 1 1 calc(50% - 8px); min-width: 0; }
+  .history-toolbar .toolbar-field .input { flex: 1 1 auto; min-width: 0; }
+
+  /* History records as a list of rows (subject, sender, risk, score, date and actions without sideways scrolling). */
+  .history-table, .history-table tbody { display: block; }
+  .history-table thead { display: none; }
+  .history-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 10px 12px; border-block-end: 1px solid var(--border); }
+  .history-table tbody tr:last-child { border-block-end: 0; }
+  .history-table td { border: 0; padding: 0; background: none !important; }
+  .history-table td.c-check { order: 0; }
+  .history-table td.c-email { order: 1; flex: 1 1 0; max-width: none; min-width: 0; }
+  .history-table td.c-actions { order: 2; width: auto; position: static; box-shadow: none; }
+  .history-table .d-time { display: inline; }
+  .history-table tr::after { content: ""; order: 3; flex-basis: 100%; height: 0; }
+  .history-table td.c-risk { order: 4; margin-inline-start: 34px; }
+  .history-table td.c-score { order: 5; }
+  .history-table td.c-date { order: 6; margin-inline-start: auto; color: var(--text-3); }
+}

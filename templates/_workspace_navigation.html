@@ -1,0 +1,50 @@
+{% macro task_link(href, label, target, icon, current='') %}
+    <a class="pg-task-link" href="{{ href }}"{% if target %} data-workspace-target="{{ target }}"{% endif %}{% if current %} aria-current="{{ current }}"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="{{ icon }}"/></svg>
+        {{ msg(label) }}
+    </a>
+{% endmacro %}
+
+{% macro task_links(in_workspace=false) %}
+    {% set home_href = '' if in_workspace else url_for('home') %}
+    <div class="pg-task-links">
+        {{ task_link(home_href ~ '#pgAnalyzer', 'workspace.nav_analyze', 'pgAnalyzer', 'M3 5h18v14H3z M3 6l9 7 9-7', 'location' if in_workspace else '') }}
+        {{ task_link(url_for('history'), 'workspace.nav_history', '', 'M3 4h18v5H3z M5 9v11h14V9 M9 13h6', 'page' if request.endpoint == 'history' else '') }}
+        <details class="pg-nav-group pg-nav-learn" name="pg-shell-menu">
+            <summary>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v14M12 6c-2-2-5-3-9-2v14c4-1 7 0 9 2 2-2 5-3 9-2V4c-4-1-7 0-9 2Z"/></svg>
+                {{ msg('workspace.nav_learn') }}
+            </summary>
+            <div class="pg-nav-submenu">
+                {{ task_link(home_href ~ '#pgChecklist', 'workspace.checklist', 'pgChecklist', 'M10 5h10 M10 12h10 M10 19h10 M3 5l1.5 1.5L7 4 M3 12l1.5 1.5L7 11 M3 19l1.5 1.5L7 18') }}
+                {{ task_link(home_href ~ '#pgSpotGame', 'workspace.game', 'pgSpotGame', 'M15 10a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z M14 14l6 6') }}
+            </div>
+        </details>
+    </div>
+{% endmacro %}
+
+{% macro account_links() %}
+    {% if dashboard_ready is defined %}
+        <a href="{{ url_for('user_dashboard.view') }}"{% if request.endpoint == 'user_dashboard.view' %} aria-current="page"{% endif %}>{{ msg('dashboard.title') }}</a>
+    {% endif %}
+    {% if bulk_ready is defined %}
+        <a href="{{ url_for('bulk_analysis.page') }}"{% if request.endpoint == 'bulk_analysis.page' %} aria-current="page"{% endif %}>{{ msg('bulk.title') }}</a>
+    {% endif %}
+    <a href="{{ url_for('account.profile') }}"{% if request.endpoint == 'account.profile' %} aria-current="page"{% endif %}>{{ msg('account.title') }}</a>
+    <a href="{{ url_for('account.settings') }}"{% if request.endpoint == 'account.settings' %} aria-current="page"{% endif %}>{{ msg('settings.title') }}</a>
+    {% if is_admin %}
+        <a href="{{ url_for('admin.dashboard') }}"{% if request.blueprint == 'admin' %} aria-current="location"{% endif %}>{{ msg('admin.title') }}</a>
+    {% endif %}
+{% endmacro %}
+
+{% macro account_menu() %}
+    <details class="pg-nav-group pg-nav-account" name="pg-shell-menu">
+        <summary>{{ msg('workspace.nav_account') }}</summary>
+        <div class="pg-nav-submenu">
+            {{ account_links() }}
+            <form action="{{ url_for('logout') }}" method="POST">
+                <button class="nav-logout" type="submit">{{ msg('workspace.logout') }}</button>
+            </form>
+        </div>
+    </details>
+{% endmacro %}

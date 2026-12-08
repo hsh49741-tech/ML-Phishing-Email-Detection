@@ -1,0 +1,64 @@
+{% from "_frontend_macros.html" import ui_icon %}
+{% set practice_url = url_for('spot_the_phish' if account_authenticated else 'login') %}
+{% from "_public_components.html" import product_cta %}
+<section class="page-hero"><div class="container">
+  <h1>{{ msg('public.awareness_heading') }}</h1><p>{{ msg('public.awareness_lead') }}</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="{{ practice_url }}">{{ ui_icon('graduation-cap') }} {{ msg('workspace.game' if account_authenticated else 'ux.login_to_practice') }}</a>
+    <a class="btn" href="#guides">{{ ui_icon('book-open') }} {{ msg('reference.browse_guides') }}</a>
+  </div>
+</div></section>
+<section class="section page-body"><div class="container stack-lg" data-awareness-mode="{{ 'member' if account_authenticated else 'guest' }}">
+  <div class="card"><div class="card-body aw-intro">
+    <img src="{{ url_for('static', filename='reference/img/guardian-idle.svg') }}" width="48" height="48" alt="">
+    <div class="stack-sm"><h2>{{ msg('reference.center_how') }}</h2><p>{{ msg('reference.center_help') }}</p></div>
+  </div></div>
+  {% if not account_authenticated %}
+  <div class="alert alert-info">{{ ui_icon('info') }} <p>{{ msg('reference.aw_guest') }}</p></div>
+  {% endif %}
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">{{ msg('reference.progress') }}</h2></div>
+    <div class="card-body stack">
+      <p>{{ msg('reference.progress_scope') }}</p>
+      <dl class="aw-figures">
+        <div><dt>{{ msg('reference.guides_done') }}</dt><dd class="aw-figure" data-awareness-value="guides" dir="ltr">0 / 4</dd></div>
+        <div><dt>{{ msg('reference.game_best') }}</dt><dd class="aw-figure" data-awareness-value="best" dir="ltr">—</dd></div>
+        <div><dt>{{ msg('reference.checklist_progress') }}</dt><dd class="aw-figure" data-awareness-value="checklist" dir="ltr">—</dd></div>
+      </dl>
+    </div>
+  </section>
+  <section class="stack">
+    <div class="aw-section-head"><h2>{{ msg('public.practice') }}</h2><p>{{ msg('reference.practice_scope') }}</p></div>
+    <div class="grid-2">
+    {% for key, endpoint, copy, icon in [('workspace.game','spot_the_phish','public.game_copy','graduation-cap'),('workspace.checklist','security_checklist','public.checklist_copy','list-checks')] %}
+      <section class="card">
+        <div class="card-header"><h3 class="card-title">{{ ui_icon(icon) }} {{ msg(key) }}</h3></div>
+        <div class="card-body stack"><p>{{ msg(copy) }}</p>
+          <p><a class="btn" href="{{ url_for(endpoint if account_authenticated else 'login') }}">{{ msg(key if account_authenticated else 'ux.login_to_practice') }}</a></p>
+        </div>
+      </section>
+    {% endfor %}
+    </div>
+  </section>
+  <section class="stack" id="guides">
+    <div class="aw-section-head"><h2>{{ msg('reference.guides') }}</h2></div>
+    <div class="card pg-awareness-guides">
+      {% for topic in ('sender', 'links', 'attachments', 'requests') %}
+      <details class="disclosure">
+        <summary><span class="aw-guide-num" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span> {{ msg('reference.topic_' ~ topic) }} {{ ui_icon('chevron-down','chev') }}</summary>
+        <div class="disclosure-body stack-sm">
+          <p>{{ msg('reference.guide_' ~ topic) }}</p>
+          <button class="btn" type="button" data-awareness-guide="{{ topic }}" aria-pressed="false">{{ msg('reference.mark_read') }}</button>
+        </div>
+      </details>
+      {% endfor %}
+    </div>
+  </section>
+  {% if account_authenticated %}
+    {{ product_cta('reference.awareness_member_cta', 'reference.awareness_member_cta_copy',
+                    ('workspace_analyzer', 'reference.analyze'), ('history', 'workspace.nav_history')) }}
+  {% else %}
+    {{ product_cta('reference.awareness_guest_cta', 'reference.awareness_guest_cta_copy',
+                    ('register', 'auth.create_submit'), ('login', 'auth.sign_in')) }}
+  {% endif %}
+</div></section>

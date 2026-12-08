@@ -1,0 +1,28 @@
+{% extends "base_auth.html" %}
+{% from "_auth_fields.html" import password_field with context %}
+
+{% set title_key = 'auth.register' %}
+{% block heading %}{{ msg('auth.create') }}{% endblock %}
+{% block introduction %}{{ msg('auth.register_intro') }}{% endblock %}
+
+{% block form %}
+    <form class="auth-form" method="POST" action="{{ url_for('register') }}">
+        <div class="auth-field">
+            <label for="username">{{ msg('auth.username') }}</label>
+            <input id="username" name="username" dir="auto" minlength="3" maxlength="40"
+                   required autocomplete="username">
+        </div>
+        <div class="auth-field">
+            <label for="email">{{ msg('auth.address') }}</label>
+            <input id="email" name="email" type="email" dir="ltr" required autocomplete="email">
+        </div>
+        {{ password_field("password", "auth.password", "new-password", 12, "auth.password_hint") }}
+        {{ password_field("confirm_password", "auth.confirm_password", "new-password", 12) }}
+        <button class="auth-submit" type="submit">{{ msg('auth.create_submit') }}</button>
+        <p class="auth-policy-links"><a href="{{ url_for('public_site.information', topic='privacy') }}">{{ msg('reference.privacy') }}</a> ? <a href="{{ url_for('public_site.information', topic='terms') }}">{{ msg('reference.terms') }}</a> ? <a href="{{ url_for('public_site.information', topic='acceptable-use') }}">{{ msg('reference.acceptable_use') }}</a></p>
+    </form>
+{% endblock %}
+
+{% block footer %}
+    <p>{{ msg('auth.already_registered') }} <a href="{{ url_for('login') }}">{{ msg('auth.sign_in') }}</a></p>
+{% endblock %}

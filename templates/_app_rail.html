@@ -1,0 +1,51 @@
+{% from "_frontend_macros.html" import ui_icon %}
+{% macro item(endpoint, key, icon, active=false, scope=none, target=none) %}
+<a class="nav-link" href="{{ url_for(endpoint, scope=scope) if scope else url_for(endpoint, _anchor=target) }}"{% if active %} aria-current="page"{% endif %}{% if target %} data-workspace-target="{{ target }}"{% endif %} aria-label="{{ t(key) }}" data-i18n-aria-label="{{ key }}" title="{{ t(key) }}" data-i18n-title="{{ key }}">{{ ui_icon(icon, 'icon') }}<span class="nav-label">{{ msg(key) }}</span></a>
+{% endmacro %}
+<dialog class="sidebar pg-workspace-rail" id="pgWorkspaceSidebar" aria-label="{{ t('workspace.nav') }}" data-i18n-aria-label="workspace.nav" open>
+    <div class="sidebar-head">
+        <a class="brand" href="{{ url_for('user_dashboard.view') }}" aria-label="PhishGuard"><img src="{{ url_for('static', filename='reference/img/logo-mark.svg') }}" alt="" width="28" height="28"><bdi class="brand-text" dir="ltr">PhishGuard</bdi></a>
+        <button type="button" class="btn btn-ghost btn-icon sidebar-close" data-close-sidebar aria-label="{{ t('appearance.nav_close') }}" data-i18n-aria-label="appearance.nav_close">{{ ui_icon('x', 'icon') }}</button>
+    </div>
+    <nav class="sidebar-scroll" aria-label="{{ t('workspace.nav') }}" data-i18n-aria-label="workspace.nav">
+    {% if pg_admin_shell %}
+        <div class="nav-group">
+            <p class="nav-group-label">{{ msg('admin.title') }}</p>
+            {{ item('admin.dashboard', 'admin.overview', 'shield-half', request.endpoint == 'admin.dashboard') }}
+            {{ item('admin.users', 'admin.users', 'user', request.endpoint == 'admin.users') }}
+            {{ item('admin.account_activity', 'admin.lifecycle_title', 'history', request.endpoint == 'admin.account_activity') }}
+            {{ item('user_dashboard.view', 'appearance.back_workspace', 'layout-dashboard') }}
+        </div>
+    {% else %}
+        {% set in_history = request.endpoint == 'history' %}
+        {% set in_reports = request.blueprint == 'saved_reports' %}
+        <div class="nav-group">
+            {{ item('user_dashboard.view', 'dashboard.title', 'layout-dashboard', request.endpoint == 'user_dashboard.view') }}
+        </div>
+        <div class="nav-group">
+            <p class="nav-group-label">{{ msg('shell.analysis') }}</p>
+            {{ item('workspace_analyzer', 'public.analyzer', 'mail-search', pg_in_analyzer, target='pgAnalyzer' if pg_in_analyzer else none) }}
+            {{ item('bulk_analysis.page', 'ux.bulk_nav', 'file-spreadsheet', request.endpoint == 'bulk_analysis.page') }}
+            {{ item('history', 'shell.analysis_history', 'history', in_history) }}
+            {{ item('workspace_pages.reports', 'shell.security_reports', 'file-text', in_reports or request.endpoint == 'workspace_pages.reports') }}
+            {% if pg_in_analyzer %}<div id="pgReportShortcuts" hidden></div>{% endif %}
+        </div>
+        <div class="nav-group">
+            <p class="nav-group-label">{{ msg('shell.guidance') }}</p>
+            {{ item('workspace_pages.assistant', 'shell.assistant', 'bot', request.endpoint == 'workspace_pages.assistant') }}
+            {{ item('workspace_awareness', 'public.awareness', 'graduation-cap', request.endpoint == 'workspace_awareness') }}
+            {{ item('spot_the_phish', 'workspace.game', 'target', request.endpoint == 'spot_the_phish') }}
+            {{ item('security_checklist', 'workspace.checklist', 'list-checks', request.endpoint == 'security_checklist') }}
+        </div>
+    {% endif %}
+        <div class="nav-group">
+            <p class="nav-group-label">{{ msg('workspace.nav_account') }}</p>
+            {{ item('account.profile', 'account.title', 'user', request.endpoint == 'account.profile') }}
+            {{ item('account.settings', 'settings.title', 'settings', request.endpoint == 'account.settings') }}
+            {% if is_admin and not pg_admin_shell %}{{ item('admin.dashboard', 'admin.title', 'shield-half') }}{% endif %}
+            <form method="POST" action="{{ url_for('logout') }}">
+                <button type="submit" class="nav-link nav-link-button" aria-label="{{ t('shell.sign_out') }}" data-i18n-aria-label="shell.sign_out" title="{{ t('shell.sign_out') }}" data-i18n-title="shell.sign_out">{{ ui_icon('log-out', 'icon icon-dir') }}<span class="nav-label">{{ msg('shell.sign_out') }}</span></button>
+            </form>
+        </div>
+    </nav>
+</dialog>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="{{ language() }}" dir="{{ 'rtl' if language() == 'ar' else 'ltr' }}">
+<head>
+    {% include "_theme_head.html" %}
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ t(title_key) }} | PhishGuard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/frontend.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app_shell.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth_layout.css') }}">
+    {% include "_localization.html" %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cyber_buddy.css') }}">
+    <script src="{{ url_for('static', filename='js/cyber_buddy.js') }}" defer></script>
+    {% block extra_styles %}{% endblock %}
+    <script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
+    {% if account_authenticated %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace_navigation.css') }}">
+        <script src="{{ url_for('static', filename='js/workspace_navigation.js') }}" defer></script>
+    {% endif %}
+    <script src="{{ url_for('static', filename='js/app_shell.js') }}" defer></script>
+</head>
+<body class="auth-body pg-auth" data-title-key="{{ title_key }}" data-title-suffix=" | PhishGuard">
+    <a class="skip-link" href="#auth-main">{{ msg('workspace.skip') }}</a>
+    {% if public_ui_ready is defined %}
+        {% set pg_header_area = 'auth' %}
+        {% include "_global_header.html" %}
+    {% else %}
+        {% include "_appearance_tools.html" %}
+    {% endif %}
+    <main class="auth-main" id="auth-main" aria-labelledby="auth-title">
+        <div class="auth-card">
+            <h1 id="auth-title">{% block heading %}{% endblock %}</h1>
+            <p class="auth-intro">{% block introduction %}{% endblock %}</p>
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="auth-messages" role="alert">
+                        {% for message in messages %}
+                            <p>{{ msg(message) if message in translation_catalogue.messages else message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            {% block form %}{% endblock %}
+            <div class="auth-footer">{% block footer %}{% endblock %}</div>
+        </div>
+        {% if public_ui_ready is defined %}
+        <nav class="auth-foot footer-links" aria-label="{{ t('public.resources') }}">
+            <a href="{{ url_for('public_site.method') }}">{{ msg('public.method') }}</a>
+            <a href="{{ url_for('public_site.about') }}">{{ msg('public.about') }}</a>
+            <a href="{{ url_for('public_site.information', topic='privacy') }}">{{ msg('reference.privacy') }}</a>
+            <a href="{{ url_for('public_site.information', topic='terms') }}">{{ msg('reference.terms') }}</a>
+            <a href="{{ url_for('public_site.information', topic='support') }}">{{ msg('reference.support') }}</a>
+        </nav>
+        {% endif %}
+    </main>
+    {% include "_cyber_buddy.html" %}
+</body>
+</html>

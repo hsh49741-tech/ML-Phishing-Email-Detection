@@ -1,0 +1,8 @@
+{% extends "account_base.html" %}
+{% set title_key = 'saved.title' %}
+{% block content %}
+<section class="account-panel">
+    <p>{{ msg(error_key) }}</p>
+    <div class="account-actions"><a href="{{ url_for('history') }}">{{ msg('saved.back') }}</a></div>
+</section>
+{% endblock %}

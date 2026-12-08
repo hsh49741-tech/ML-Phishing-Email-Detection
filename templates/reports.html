@@ -1,0 +1,46 @@
+{% extends "account_base.html" %}
+{% from "_frontend_macros.html" import ui_icon %}
+{% set title_key = 'shell.security_reports' %}
+{% set account_heading_in_content = true %}
+{% block extra_styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace_completion.css') }}">{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><h1>{{ msg(title_key) }}</h1><p>{{ msg('completion.reports_intro') }}</p></div>
+  <nav class="range-filter" aria-label="{{ t('completion.report_language') }}" data-i18n-aria-label="completion.report_language">
+    <a href="{{ url_for('workspace_pages.reports', lang='en') }}" lang="en" aria-current="{{ 'true' if report_lang == 'en' else 'false' }}">English</a>
+    <a href="{{ url_for('workspace_pages.reports', lang='ar') }}" lang="ar" aria-current="{{ 'true' if report_lang == 'ar' else 'false' }}">العربية</a>
+  </nav>
+</header>
+<div class="grid-2 grid-top">
+  <section class="card">
+    <div class="card-header completion-card-header"><h2 class="card-title">{{ ui_icon('file-text') }} {{ msg('completion.pdf_card') }}</h2><a class="btn btn-sm btn-ghost" href="{{ url_for('history') }}">{{ msg('completion.all_analyses') }}</a></div>
+    <div class="card-body stack"><p>{{ msg('completion.reports_pdf') }}</p>
+      <a class="btn btn-primary" href="{{ url_for('workspace_analyzer') }}">{{ msg('reference.analyze') }}</a></div>
+  </section>
+  <section class="card">
+    <div class="card-header completion-card-header"><h2 class="card-title">{{ ui_icon('file-spreadsheet') }} {{ msg('completion.workbook_card') }}</h2><a class="btn btn-sm btn-ghost" href="{{ url_for('bulk_analysis.page', lang=report_lang) }}#your-batches">{{ msg('completion.your_batches') }}</a></div>
+    <div class="card-body stack"><p>{{ msg('completion.reports_xlsx') }}</p>
+      <a class="btn btn-primary" href="{{ url_for('bulk_analysis.page', lang=report_lang) }}">{{ msg('shell.analyze_multiple') }}</a></div>
+  </section>
+</div>
+<section class="card completion-section">
+  <div class="card-header"><h2 class="card-title">{{ msg('completion.generated') }}</h2></div>
+  <div class="card-body stack">
+  {% if error %}
+    <p role="alert">{{ msg('saved.storage_unavailable') }}</p>
+  {% elif not available %}
+    <p>{{ msg('saved.unavailable') }}</p>
+  {% elif not saved %}
+    <p>{{ msg('completion.no_reports') }}</p>
+  {% else %}
+    <p>{{ msg('completion.saved_list') }}</p>
+    <div class="completion-report-list">
+      {% for item in saved %}
+      <div><bdi dir="ltr">{{ item.created_at }}</bdi>
+        <a class="btn btn-sm" href="{{ url_for('saved_reports.view', report_key=item.report_key, lang=report_lang) }}">{{ msg('completion.open_report') }}</a></div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  </div>
+</section>
+{% endblock %}

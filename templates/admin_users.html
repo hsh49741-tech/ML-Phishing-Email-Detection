@@ -1,0 +1,75 @@
+{% extends "admin_base.html" %}
+{% set title_key = 'admin.users' %}
+{% set intro_key = 'admin.users_intro' %}
+
+{% block admin_content %}
+    <section class="account-panel">
+        <form class="admin-filter" method="get" action="{{ url_for('admin.users') }}">
+            <label for="admin-status-filter">{{ msg('admin.filter') }}</label>
+            <select id="admin-status-filter" name="status">
+                {% for value in filters %}
+                    <option value="{{ value }}" data-i18n="admin.filter_{{ value }}"{% if value == filter_name %} selected{% endif %}>{{ t('admin.filter_' ~ value) }}</option>
+                {% endfor %}
+            </select>
+            <button class="admin-button" type="submit">{{ msg('admin.filter_apply') }}</button>
+        </form>
+        {% if users %}
+            <table class="admin-users" role="table" aria-label="{{ t('admin.users') }}" data-i18n-aria-label="admin.users">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col" role="columnheader">{{ msg('account.details') }}</th>
+                        <th scope="col" role="columnheader">{{ msg('admin.role') }}</th>
+                        <th scope="col" role="columnheader">{{ msg('admin.status') }}</th>
+                        <th scope="col" role="columnheader">{{ msg('account.joined') }}</th>
+                        <th scope="col" role="columnheader">{{ msg('admin.saved_count') }}</th>
+                        <th scope="col" role="columnheader">{{ msg('admin.actions') }}</th>
+                    </tr>
+                </thead>
+                <tbody role="rowgroup">
+                    {% for user in users %}
+                        <tr role="row">
+                            <td role="cell" class="admin-identity">
+                                <strong><bdi>{{ user.username }}</bdi></strong>
+                                <bdi dir="ltr">{{ user.email }}</bdi>
+                            </td>
+                            <td role="cell"><span class="admin-cell-label">{{ msg('admin.role') }}</span>{{ msg('admin.role_' ~ user.role) }}</td>
+                            <td role="cell">
+                                <span class="admin-cell-label">{{ msg('admin.status') }}</span>
+                                <span class="admin-badge" data-status="{{ 'disabled' if user.disabled else 'active' }}">{{ msg('admin.disabled' if user.disabled else 'admin.active') }}</span>
+                            </td>
+                            <td role="cell">
+                                <span class="admin-cell-label">{{ msg('account.joined') }}</span>
+                                {% if user.joined %}<time dir="ltr" datetime="{{ user.joined }}">{{ user.joined }}</time>{% else %}—{% endif %}
+                            </td>
+                            <td role="cell" class="admin-user-count"><span class="admin-cell-label">{{ msg('admin.saved_count') }}</span>{{ user.history_count }}</td>
+                            <td role="cell" class="admin-actions-cell">
+                                {% if user.role == 'user' %}
+                                    {% set action = 'enable' if user.disabled else 'disable' %}
+                                    <details>
+                                        <summary>{{ msg('admin.' ~ action) }}</summary>
+                                        <form method="post" action="{{ url_for('admin.set_user_status', user_id=user.id, page=page, status=filter_name) }}">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                                            <input type="hidden" name="action" value="{{ action }}">
+                                            <p>{{ msg('admin.confirm_' ~ action, username=user.username) }}</p>
+                                            <label><input type="checkbox" name="confirm" value="yes" required>{{ msg('admin.confirm') }}</label>
+                                            <button class="admin-button" type="submit">{{ msg('admin.confirm_submit') }}</button>
+                                        </form>
+                                    </details>
+                                {% else %}
+                                    <span class="admin-detail">{{ msg('admin.protected') }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <nav class="admin-pagination account-actions" aria-label="{{ t('admin.pagination') }}" data-i18n-aria-label="admin.pagination">
+                <span>{{ msg('admin.page', page=page, pages=pages, count=total) }}</span>
+                {% if page > 1 %}<a rel="prev" href="{{ url_for('admin.users', page=page-1, status=filter_name) }}">{{ msg('admin.previous') }}</a>{% endif %}
+                {% if page < pages %}<a rel="next" href="{{ url_for('admin.users', page=page+1, status=filter_name) }}">{{ msg('admin.next') }}</a>{% endif %}
+            </nav>
+        {% else %}
+            <p>{{ msg('admin.empty_users') }}</p>
+        {% endif %}
+    </section>
+{% endblock %}

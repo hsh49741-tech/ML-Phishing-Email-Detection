@@ -1,0 +1,17 @@
+From: Cloud Storage Support <support@cloud-storage.example>
+To: student@example.com
+Subject: Your Storage Plan Needs Attention
+Date: Mon, 12 Oct 2026 08:00:00 +0000
+X-PhishGuard-Synthetic: yes
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello,
+
+Your storage plan is almost full =E2=80=94 review your options.
+Review your storage settings:
+https://cloud-storage.example/settings
+
+Thank you,
+Cloud Storage Support

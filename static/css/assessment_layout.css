@@ -1,0 +1,308 @@
+/* Apply the SAFA surface, form and semantic color tokens to the existing Flask views. */
+@media screen {
+  html[data-theme="light"]:has(.pg-workspace) { --bg: #f5f7fa; }
+  html[data-theme="dark"]:has(.pg-workspace) { --bg: #0b0e15; }
+
+  html[data-theme] .pg-workspace {
+    --pg-shell-canvas: var(--bg);
+    --pg-shell-rail: var(--bg-elevated);
+    --pg-shell-surface: var(--surface);
+    --pg-shell-inset: var(--surface-2);
+    --pg-shell-line: var(--border-strong);
+    --pg-shell-text: var(--text);
+    --pg-shell-muted: var(--text-2);
+    --pg-shell-accent: var(--primary-text);
+    --pg-shell-selected: var(--primary-soft);
+    --pg-luxe-mint: var(--success-text);
+    --pg-luxe-glass: var(--surface);
+    --pg-luxe-edge: var(--border-strong);
+    --pg-luxe-shadow: var(--shadow-sm);
+    --pg-luxe-sheen: none;
+    color: var(--text);
+    background: var(--bg);
+  }
+
+  .pg-workspace #pgAssessmentCompanion { --pg-workspace-inset: var(--pg-app-gutter); }
+  .pg-workspace .pg-workspace-bg { opacity: .24; }
+  html[data-theme="light"] .pg-workspace .pg-workspace-bg { opacity: .13; }
+  .pg-workspace .pg-hero {
+    gap: 6px 18px;
+    padding: 0 0 12px;
+    margin-block-end: 12px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .pg-workspace .pg-hero h1 {
+    color: var(--text);
+    font-size: clamp(1.4rem, 1.2rem + .65vw, 1.85rem);
+    font-weight: 600;
+    letter-spacing: var(--tracking-display);
+    text-wrap: initial;
+  }
+  .pg-workspace .pg-hero p { max-inline-size: 66ch; font-size: var(--fs-sm); margin-block-start: 5px; }
+  .pg-workspace .pg-hero .pg-oman-credit { color: var(--text-3); font-size: var(--fs-xs); }
+  .pg-workspace .pg-signature-scanner { inline-size: clamp(62px, 6vw, 78px); }
+  .pg-workspace .pg-scanner-dial { inline-size: 100%; }
+  .pg-workspace .pg-intake { grid-template-columns: minmax(0, 1fr) minmax(220px, 26%); }
+  .pg-workspace .pg-intake > :is(.pg-analysis-path,.pg-email-methods) { grid-column: 1 / -1; }
+  .pg-workspace .pg-analysis-path { color: var(--text-2); font-size: var(--fs-sm); margin: 0; }
+  .pg-workspace #pgAnalyzer .pg-email-methods { margin: 0; }
+  .pg-workspace :is(#pgAnalyzer,#results,#pgLiveScan,#pgWorkspaceTitle) { scroll-margin-block-start: 10px; }
+  .pg-workspace #pgWorkspace.pg-report-mode > :is(.pg-hero,#pgAnalyzer,#pgLiveScan) { display: none !important; }
+  .pg-workspace #pgWorkspace.pg-report-mode #pgAssessmentCompanion { margin-inline-end: 0; }
+  .pg-workspace #pgWorkspace.pg-report-mode #phishguard3D {
+    position: relative; inset: auto; width: min(155px,43vw); margin-inline-end: 0;
+  }
+  .pg-workspace #pgWorkspace.pg-report-mode #robotSpeech { position: relative; inset: auto; width: auto; }
+  .pg-workspace .layout.pg-app-shell:has(#pgWorkspace.pg-report-mode) { padding-inline-end: 0; }
+  .pg-workspace #results.pg-score-locked #pgDownloadPDF { display: none; }
+  .pg-workspace #results #pgPrintAvailability { margin: 0; color: var(--text-2); }
+  .pg-workspace #results #pgSaveReportStatus {
+    margin: 0;
+    padding: 9px clamp(14px, 2.5vw, 26px);
+    background: var(--surface-2);
+    border-block: 1px solid var(--border);
+    color: var(--text-2);
+    overflow-wrap: anywhere;
+  }
+  .pg-workspace #results #pgSaveReportStatus a { color: var(--primary-text); }
+  .pg-workspace #results #pgAnimateScoreButton { margin-block: 12px 4px; }
+  .pg-workspace .pg-intake > :is(.pg-intake-panel, .pg-analyzer-guide),
+  .pg-workspace #results.pg-report,
+  .pg-workspace :is(#pgChecklist, #pgSpotGame) {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+  .pg-intake-head { margin-block-end: 12px; }
+  .pg-intake .pg-intake-head h2 { display: flex; align-items: center; gap: .45em; font-size: var(--fs-md); }
+  .pg-intake-head h2 .pg-ui-icon { color: var(--text-3); }
+  .pg-workspace .pg-analyzer-guide {
+    padding: 0 16px 14px;
+  }
+  .pg-workspace .pg-analyzer-guide summary {
+    padding-block: 14px;
+    padding-inline: 0 22px;
+    min-block-size: 44px;
+    color: var(--text);
+    border-block-end: 1px solid var(--border);
+  }
+  .pg-workspace .pg-analyzer-guide dt { color: var(--text); }
+  .pg-workspace .pg-analyzer-guide :is(dd,p) { color: var(--text-2); }
+  .pg-workspace .pg-analyzer-guide > p { padding-block-start: 10px; border-block-start: 1px solid var(--border); }
+  .pg-workspace #pgAnalyzer #pgAnalysisForm :is(#sender,#subject,#body) {
+    color: var(--text);
+    background: var(--surface-2);
+    border-color: var(--border-input);
+    border-radius: var(--radius);
+    box-shadow: none;
+    font-family: var(--font-sans);
+  }
+  .pg-workspace #pgAnalysisForm :is(#sender,#subject,#body)::placeholder { color: var(--text-3); opacity: 1; }
+  .pg-workspace #pgAnalyzer :is(.form-group label,.pg-save-report-option label) { color: var(--text); }
+  .pg-workspace #pgAnalyzer :is(.pg-email-methods legend, .pg-file-action) { color: var(--primary-text); }
+  .pg-workspace #pgAnalyzer .pg-email-method-options {
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    gap: 4px;
+  }
+  .pg-workspace #pgAnalyzer .pg-email-method-options label {
+    min-block-size: 54px;
+    border-color: transparent;
+    background: transparent;
+  }
+  .pg-workspace #pgAnalyzer .pg-email-method-options label:hover { background: var(--surface-3); }
+  .pg-workspace #pgAnalyzer .pg-email-method-options label:has(:checked) {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+  }
+  .pg-workspace #pgAnalyzer :is(.pg-email-method-options input,.pg-review-confirm input,#pgSaveReport) { accent-color: var(--primary); }
+  .pg-workspace #pgAnalyzer :is(.pg-upload-panel,.pg-file-control,.pg-ocr-transcript,.pg-file-metadata,.pg-save-report-option) {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .pg-workspace #pgAnalyzer :is(.pg-ocr-transcript,.pg-file-metadata) summary { color: var(--primary-text); }
+  .pg-workspace #pgAnalyzer :is(.pg-upload-review dd,.pg-review-source,.pg-save-report-option small) { color: var(--text-2); }
+  .pg-workspace #pgAnalyzer .pg-save-report-option small { line-height: 1.45; }
+  .pg-workspace #pgAnalyzer .pg-upload-review dd { background: var(--surface-3); }
+  .pg-workspace #pgAnalyzer .pg-upload-review :is([data-state="uncertain"],[data-state="truncated"]) dd,
+  .pg-app-shell .history-filter-notice {
+    background: var(--warning-soft);
+    color: var(--warning-text);
+  }
+  .pg-workspace #pgAnalyzer :is(.pg-upload-review [data-state="missing"] dd,.pg-upload-status[data-state="error"]) {
+    background: var(--danger-soft);
+    color: var(--danger-text);
+  }
+  .pg-workspace #pgAnalyzer #pgAnalysisForm > button.primary,
+  .pg-workspace #pgAnalyzer .pg-upload-panel .pg-small-button,
+  .pg-workspace #results #pgAnimateScoreButton:enabled {
+    background: var(--primary);
+    color: var(--on-primary);
+    border-color: transparent;
+    border-radius: var(--radius);
+    box-shadow: none;
+  }
+  .pg-workspace #pgAnalyzer #pgAnalysisForm > button.primary:hover:enabled,
+  .pg-workspace #pgAnalyzer .pg-upload-panel .pg-small-button:hover:enabled,
+  .pg-workspace #results #pgAnimateScoreButton:hover:enabled { background: var(--primary-hover); filter: none; }
+  .pg-workspace #pgAnalyzer :is(input,textarea,button,summary):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .pg-workspace #results.pg-report { --pg-report-surface: var(--surface); }
+  .pg-workspace #results .pg-report-header { border-color: var(--border); }
+  .pg-workspace #results :is(.pg-report-identity,.pg-report-nav,.pg-score-feature) {
+    background: var(--surface);
+    border-color: var(--border);
+    box-shadow: none;
+  }
+  .pg-workspace #results .pg-report-nav { padding-block: 0; gap: 3px; }
+  .pg-workspace #results .pg-report-nav a { border-radius: 0; color: var(--text-2); }
+  .pg-workspace #results .pg-report-nav a[aria-current="page"] { color: var(--primary-text); background: var(--primary-soft); }
+  .pg-workspace #results .pg-report-nav a[aria-current="page"]::after { background: var(--primary); }
+  .pg-workspace #results .pg-report-header h2 { color: var(--text); font-size: var(--fs-xl); }
+  .pg-workspace #results :is(.pg-findings-ledger, .pg-report-model, .pg-evidence-document, .pg-network-layout > section) {
+    background: var(--surface-2);
+    border-color: var(--border);
+    border-radius: var(--radius);
+    box-shadow: none;
+  }
+  .pg-workspace #results :is(.pg-report-note,#mlResult) { color: var(--text-2); }
+  .pg-workspace #results :is(.pg-evidence-links a,.pg-dns-status,.pg-diagnostic-chip,.pg-url-details,.pg-mission-card),
+  .pg-workspace #results #emailResult .pg-diagnostic-chip,
+  .pg-workspace #pgReportActions :is(#pgDownloadPDF,#pgAnalyzeAnother) {
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+  .pg-workspace #pgReportActions :is(#pgDownloadPDF,#pgAnalyzeAnother):hover:enabled { background: var(--primary-soft); }
+  .pg-workspace #results .pg-matched-phrases li,
+  .pg-workspace #results #pgHighlighter mark {
+    background: var(--warning-soft);
+    color: var(--warning-text);
+    border-color: var(--mark-content-border);
+    box-shadow: none;
+  }
+  .pg-workspace #results .pg-score-feature .score-ring::before {
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .pg-workspace #results .score-center span { color: var(--text-2); }
+  .pg-workspace #results .pg-score-feature .risk-card {
+    background: color-mix(in srgb, var(--result-accent, var(--primary-text)) 8%, var(--surface));
+  }
+  .pg-workspace #results.pg-score-locked :is(#scoreRing,.pg-result-shield) { --result-accent: var(--primary-text); }
+  .pg-workspace #results:not(.pg-score-locked)[data-result-theme="green"] { --result-accent: var(--success-text); }
+  .pg-workspace #results:not(.pg-score-locked)[data-result-theme="amber"] { --result-accent: var(--warning-text); }
+  .pg-workspace #results:not(.pg-score-locked)[data-result-theme="red"] { --result-accent: var(--danger-text); }
+
+  .pg-workspace #pgLiveScan,
+  .pg-workspace #pgLiveScan > .pg-new-steps > .pg-new-step {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
+  }
+  .pg-workspace #pgLiveScan :is(h2,.pg-new-step b,.pg-new-step strong) { color: var(--text); }
+  .pg-workspace #pgLiveScan > .pg-new-steps > .pg-new-step.active { background: var(--primary-soft); }
+  .pg-workspace #pgLiveScan > .pg-new-steps > .pg-new-step.done { background: var(--success-soft); }
+  .pg-workspace #pgLiveScan :is(#pgNewScanStatus,#pgNewScanPercent) { color: var(--text-2); }
+  .pg-workspace #pgLiveScan .pg-new-track { background: var(--surface-3); }
+
+  .pg-workspace :is(#aiChatBox,#robotSpeech) {
+    color: var(--text);
+    background: var(--surface);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-lg);
+  }
+  .pg-workspace #aiChatBox :is(.ai-chat-header,.ai-chat-messages,.ai-chat-input,.ai-quick-questions) {
+    color: var(--text);
+    background: var(--surface);
+    border-color: var(--border-strong);
+  }
+  .pg-workspace #aiChatBox :is(.ai-bot, .ai-chat-input input) {
+    color: var(--text);
+    background: var(--surface-2);
+    border-color: var(--border-input);
+  }
+  .pg-workspace #aiChatBox .ai-user { color: var(--text); background: var(--primary-soft); }
+  .pg-workspace #aiChatBox :is(.ai-quick-questions button,.cyber-buddy-close) {
+    color: var(--primary-text);
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+  }
+  .pg-workspace button.chat-button[aria-controls='aiChatBox'] {
+    color: var(--on-primary);
+    background: var(--primary);
+    border-color: var(--primary);
+    box-shadow: var(--shadow);
+  }
+
+  .pg-workspace #pgChecklist :is(.pg-check-row,.pg-checklist-meter,#pgChecklistCompletion),
+  .pg-workspace #pgSpotGame :is(.pg-spot-message,.pg-spot-inbox,.pg-spot-choices button,#pgGameNext,.pg-spot-rounds > li) {
+    color: var(--text);
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+    box-shadow: none;
+  }
+  .pg-workspace #pgChecklist .pg-check-row:has(input:checked),
+  .pg-workspace #pgChecklist #pgChecklistCompletion { background: var(--success-soft); }
+  .pg-workspace #pgSpotGame .pg-spot-choices button:hover:enabled,
+  .pg-workspace #pgSpotGame .pg-spot-choices button[aria-pressed="true"] { background: var(--primary-soft); }
+  .pg-workspace #pgSpotGame mark { color: var(--warning-text); background: var(--warning-soft); }
+
+  .pg-app-shell .history-table thead { background: var(--surface-2); }
+  .pg-app-shell .history-table tbody tr { --archive-accent: var(--text-3); --archive-hover: var(--surface-2); }
+  .pg-app-shell .history-table .archive-green { --archive-accent: var(--success-text); --archive-hover: var(--success-soft); }
+  .pg-app-shell .history-table .archive-amber { --archive-accent: var(--warning-text); --archive-hover: var(--warning-soft); }
+  .pg-app-shell .history-table .archive-red { --archive-accent: var(--danger-text); --archive-hover: var(--danger-soft); }
+  .pg-app-shell .bulk-results-list [data-category="classification.legitimate"],
+  .pg-app-shell .admin-stat-list [data-risk="legitimate"] dd { color: var(--success-text); }
+  .pg-app-shell .bulk-results-list [data-category="classification.review"],
+  .pg-app-shell .admin-stat-list [data-risk="suspicious"] dd { color: var(--warning-text); }
+  .pg-app-shell .bulk-results-list :is(.bulk-file-error,[data-category="classification.phishing"]),
+  .pg-app-shell .admin-stat-list [data-risk="phishing"] dd { color: var(--danger-text); }
+  .pg-app-shell .bulk-panel input::file-selector-button {
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border-input);
+    min-block-size: 40px;
+    font: inherit;
+    cursor: pointer;
+  }
+  .pg-app-shell .saved-report :is(.saved-header a, a) { color: var(--primary-text); }
+  .pg-app-shell .saved-report :is(dt,.saved-muted) { color: var(--text-2); }
+  .pg-app-shell .saved-report :is(.saved-card,.saved-advice details,.saved-button,.saved-views a) {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--border-strong);
+    border-radius: var(--radius);
+  }
+  .pg-app-shell .saved-report :is(.saved-primary,.saved-views a[aria-current="page"]) {
+    color: var(--primary-text);
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .pg-app-shell .saved-report .saved-assessment { --score-color: var(--primary-text); }
+  .pg-app-shell .saved-report .saved-assessment[data-category="legitimate"] { --score-color: var(--success-text); }
+  .pg-app-shell .saved-report .saved-assessment[data-category="review"] { --score-color: var(--warning-text); }
+  .pg-app-shell .saved-report .saved-assessment[data-category="phishing"] { --score-color: var(--danger-text); }
+  .pg-app-shell .saved-report .saved-dial { background: var(--surface); }
+  .pg-app-shell .saved-report :focus-visible { outline-color: var(--focus); }
+
+  @media (max-width: 680px) {
+    .pg-workspace #pgAnalyzer .pg-email-method-options { grid-template-columns: minmax(0,1fr); }
+  }
+  @media (max-width: 900px) {
+    .pg-workspace .pg-intake { grid-template-columns: minmax(0, 1fr); }
+  }
+}

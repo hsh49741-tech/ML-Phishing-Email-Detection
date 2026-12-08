@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="{{ language() }}" dir="{{ 'rtl' if language() == 'ar' else 'ltr' }}" data-motion="{{ motion() }}">
+<head>
+    {% include "_theme_head.html" %}
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ t(title_key) }} | PhishGuard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/account.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace_navigation.css') }}">
+    {% block extra_styles %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/frontend.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app_shell.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace_sidebar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cyber_buddy.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/assessment_layout.css') }}">
+    {% include "_localization.html" %}
+    <script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/voice_preference.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/workspace_navigation.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/cyber_buddy.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/app_shell.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
+</head>
+<body class="account-page pg-app-shell{% if not account_authenticated %} pg-no-rail{% endif %}" data-title-key="{{ title_key }}" data-title-suffix=" | PhishGuard">
+    {% set pg_admin_shell = request.blueprint == 'admin' and is_admin %}
+    {% set pg_in_analyzer = false %}
+    {% set pg_shell_title = heading_key|default(title_key) %}
+    <a class="skip-link" href="#account-main">{{ msg('workspace.skip') }}</a>
+    {% from "_workspace_shell.html" import workspace_shell with context %}
+    {% call workspace_shell(pg_shell_title, pg_admin_shell) %}
+    <main class="account-shell" id="account-main" tabindex="-1">
+        {% if not account_heading_in_content %}
+        <div class="account-heading">
+            <h1>{{ msg(heading_key|default(title_key)) }}</h1>
+            {% if intro_key is defined %}<p>{{ msg(intro_key) }}</p>{% endif %}
+        </div>
+        {% endif %}
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="auth-messages" role="status">
+                    {% for key in messages %}<p>{{ msg(key) if key in translation_catalogue.messages else key }}</p>{% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+    {% endcall %}
+    {% if account_authenticated and not pg_admin_shell and not standalone_assistant %}{% include '_cyber_buddy.html' %}{% endif %}
+</body>
+</html>

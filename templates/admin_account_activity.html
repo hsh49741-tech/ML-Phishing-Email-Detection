@@ -1,0 +1,162 @@
+{% extends "admin_base.html" %}
+{% set title_key = 'admin.lifecycle_title' %}
+{% set intro_key = 'admin.lifecycle_intro' %}
+
+{% macro timestamp(value) -%}
+    {% if value %}<time dir="ltr" datetime="{{ value }}:00Z">{{ value|replace('T', ' ') }} UTC</time>{% else %}—{% endif %}
+{%- endmacro %}
+
+{% macro paginate(result, target) %}
+    {% if result.pages > 1 %}
+        <nav class="admin-pagination account-actions"
+             aria-label="{{ t('admin.lifecycle_pages_' ~ target) }}" data-i18n-aria-label="admin.lifecycle_pages_{{ target }}">
+            <span>{{ msg('admin.lifecycle_page_' ~ target, page=result.page, pages=result.pages, count=result.total) }}</span>
+            {% if result.page > 1 %}
+                <button class="admin-button" type="submit" form="account-activity-filters" name="paginate" value="{{ target }}:{{ result.page - 1 }}">{{ msg('admin.previous') }}</button>
+            {% endif %}
+            {% if result.page < result.pages %}
+                <button class="admin-button" type="submit" form="account-activity-filters" name="paginate" value="{{ target }}:{{ result.page + 1 }}">{{ msg('admin.next') }}</button>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endmacro %}
+
+{% block admin_content %}
+<section class="admin-section admin-lifecycle" aria-labelledby="activity-totals">
+    <h2 id="activity-totals">{{ msg('admin.lifecycle_totals') }}</h2>
+    <dl class="admin-metrics admin-lifecycle-metrics">
+        <div class="account-panel" data-metric="registrations">
+            <dt>{{ msg('admin.lifecycle_registrations') }}</dt>
+            <dd class="admin-value">{{ totals.registrations if totals is not none else '—' }}</dd>
+        </div>
+        <div class="account-panel" data-metric="existing">
+            <dt>{{ msg('admin.lifecycle_existing') }}</dt><dd class="admin-value">{{ existing }}</dd>
+        </div>
+        <div class="account-panel" data-metric="deleted">
+            <dt>{{ msg('admin.lifecycle_deleted') }}</dt>
+            <dd class="admin-value">{{ totals.deletions if totals is not none else '—' }}</dd>
+        </div>
+        <div class="account-panel" data-metric="administrators">
+            <dt>{{ msg('admin.lifecycle_administrators') }}</dt><dd class="admin-value">{{ administrators }}</dd>
+        </div>
+    </dl>
+    {% if totals is not none %}
+        <p class="admin-detail admin-lifecycle-context"><strong>{{ msg('admin.lifecycle_started') }}</strong> {{ timestamp(utc_minute(totals.started_at_utc)) }}</p>
+        <p class="admin-detail">{{ msg('admin.lifecycle_coverage', count=totals.baseline_accounts) }}</p>
+    {% else %}
+        <p class="admin-detail admin-lifecycle-context">{{ msg('admin.lifecycle_pending') }}</p>
+    {% endif %}
+</section>
+
+<section class="account-panel admin-section admin-lifecycle" aria-labelledby="activity-filters">
+    <h2 id="activity-filters">{{ msg('admin.lifecycle_filters') }}</h2>
+    {% if invalid_filters %}
+        <p class="auth-messages" role="alert">{{ msg('admin.lifecycle_invalid_filters') }}</p>
+    {% endif %}
+    <form id="account-activity-filters" class="admin-lifecycle-form" method="post" action="{{ url_for('admin.account_activity') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="user_page" value="{{ directory.page }}">
+        <input type="hidden" name="event_page" value="{{ events.page if events is not none else 1 }}">
+        <div class="admin-lifecycle-fields">
+            <div class="admin-lifecycle-field">
+                <label for="activity-search">{{ msg('admin.lifecycle_search') }}</label>
+                <input id="activity-search" name="search" type="search" value="{{ filters.search }}" maxlength="254" autocomplete="off" dir="auto">
+            </div>
+            <div class="admin-lifecycle-field">
+                <label for="activity-status">{{ msg('admin.lifecycle_status') }}</label>
+                <select id="activity-status" name="status">
+                    {% for status in statuses %}
+                        <option value="{{ status }}" data-i18n="admin.filter_{{ status }}"{% if status == filters.status %} selected{% endif %}>{{ t('admin.filter_' ~ status) }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% if events is not none %}
+                <div class="admin-lifecycle-field">
+                    <label for="activity-event-type">{{ msg('admin.lifecycle_event_type') }}</label>
+                    <select id="activity-event-type" name="event_type">
+                        {% for kind in event_types %}
+                            <option value="{{ kind }}" data-i18n="admin.lifecycle_event_{{ kind }}"{% if kind == filters.event_type %} selected{% endif %}>{{ t('admin.lifecycle_event_' ~ kind) }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            {% endif %}
+            <div class="admin-lifecycle-field">
+                <label for="activity-start">{{ msg('admin.lifecycle_date_from') }}</label>
+                <input id="activity-start" name="start" type="date" value="{{ filters.start or '' }}" aria-describedby="activity-dates-hint">
+            </div>
+            <div class="admin-lifecycle-field">
+                <label for="activity-end">{{ msg('admin.lifecycle_date_to') }}</label>
+                <input id="activity-end" name="end" type="date" value="{{ filters.end or '' }}" aria-describedby="activity-dates-hint">
+            </div>
+        </div>
+        <p id="activity-dates-hint" class="admin-detail">{{ msg('admin.lifecycle_date_hint') }}</p>
+        <div class="account-actions admin-lifecycle-buttons">
+            <button class="btn btn-primary" id="activity-apply" type="submit">{{ msg('admin.filter_apply') }}</button>
+            <a id="activity-reset" href="{{ url_for('admin.account_activity') }}">{{ msg('admin.lifecycle_reset') }}</a>
+        </div>
+    </form>
+</section>
+
+<section class="account-panel admin-section admin-lifecycle" id="activity-registered" aria-labelledby="activity-registered-title">
+    <h2 id="activity-registered-title">{{ msg('admin.lifecycle_registered') }}</h2>
+    {% if directory.rows %}
+    <table class="admin-users admin-lifecycle-table" id="account-registered-users" role="table" aria-labelledby="activity-registered-title">
+        <thead role="rowgroup"><tr role="row">
+            <th scope="col" role="columnheader">{{ msg('account.details') }}</th>
+            <th scope="col" role="columnheader">{{ msg('admin.role') }}</th>
+            <th scope="col" role="columnheader">{{ msg('admin.status') }}</th>
+            <th scope="col" role="columnheader">{{ msg('admin.lifecycle_joined') }}</th>
+        </tr></thead>
+        <tbody role="rowgroup">
+        {% for user in directory.rows %}
+            <tr role="row">
+                <td role="cell" class="admin-identity"><strong><bdi>{{ user.username }}</bdi></strong><bdi dir="ltr">{{ user.email }}</bdi></td>
+                <td role="cell"><span class="admin-cell-label">{{ msg('admin.role') }}</span>{{ msg('admin.role_' ~ user.role) }}</td>
+                <td role="cell">
+                    <span class="admin-cell-label">{{ msg('admin.status') }}</span>
+                    <span class="admin-badge" data-status="{{ 'disabled' if user.disabled else 'active' }}">{{ msg('admin.disabled' if user.disabled else 'admin.active') }}</span>
+                </td>
+                <td role="cell"><span class="admin-cell-label">{{ msg('admin.lifecycle_joined') }}</span>{{ timestamp(user.joined) }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {{ paginate(directory, 'users') }}
+    {% else %}
+        <p>{{ msg('admin.empty_users') }}</p>
+    {% endif %}
+</section>
+
+<section class="account-panel admin-section admin-lifecycle" id="activity-events" aria-labelledby="activity-events-title">
+    <h2 id="activity-events-title">{{ msg('admin.lifecycle_title') }}</h2>
+    {% if events is not none %}
+    <p class="admin-detail">{{ msg('admin.lifecycle_retention') }}</p>
+    {% if events.rows %}
+    <table class="admin-users admin-lifecycle-table" id="account-lifecycle-events" role="table" aria-labelledby="activity-events-title">
+        <thead role="rowgroup"><tr role="row">
+            <th scope="col" role="columnheader">{{ msg('admin.lifecycle_event_type') }}</th>
+            <th scope="col" role="columnheader">{{ msg('admin.lifecycle_when') }}</th>
+        </tr></thead>
+        <tbody role="rowgroup">
+        {% for event in events.rows %}
+            <tr role="row">
+                <td role="cell">
+                    <span class="admin-cell-label">{{ msg('admin.lifecycle_event_type') }}</span>
+                    <span class="admin-badge" data-status="{{ 'disabled' if event.event_type == 'deleted' else 'active' }}">{{ msg('admin.lifecycle_event_' ~ event.event_type) }}</span>
+                </td>
+                <td role="cell"><span class="admin-cell-label">{{ msg('admin.lifecycle_when') }}</span>{{ timestamp(utc_minute(event.occurred_at_utc)) }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {{ paginate(events, 'events') }}
+    {% elif filters.event_type != 'all' or filters.start or filters.end %}
+        <p>{{ msg('admin.lifecycle_no_matches') }}</p>
+    {% else %}
+        <p>{{ msg('admin.lifecycle_empty') }}</p>
+    {% endif %}
+    {% else %}
+        <p>{{ msg('admin.lifecycle_no_tracking') }}</p>
+    {% endif %}
+</section>
+{% endblock %}

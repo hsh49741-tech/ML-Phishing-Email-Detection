@@ -1,0 +1,12 @@
+{% extends "account_base.html" %}
+
+{% block content %}
+    <div class="account-actions">
+        {% if is_admin %}<a href="{{ url_for('admin.users') }}">{{ msg('admin.return') }}</a>{% endif %}
+        {% if account_authenticated %}
+            <a href="{{ url_for('home') }}">{{ msg('account.scan_link') }}</a>
+        {% else %}
+            <a href="{{ url_for('login') }}">{{ msg('auth.sign_in') }}</a>
+        {% endif %}
+    </div>
+{% endblock %}

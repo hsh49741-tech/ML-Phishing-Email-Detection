@@ -1,0 +1,121 @@
+{% extends "public_guest_base.html" if public_ui_ready is defined else "base_auth.html" %}
+
+{% from "_frontend_macros.html" import ui_icon %}
+{% from "_public_components.html" import product_cta %}
+{% set title_key = 'guest.title' %}
+{% block heading %}{{ msg('guest.title') }}{% endblock %}
+{% block introduction %}{{ msg({'spent': 'guest.intro_spent', 'result': 'guest.intro_result'}.get(state, 'guest.intro')) }}{% endblock %}
+{% block extra_styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/guest_scan.css') }}">
+{% endblock %}
+
+{% block form %}
+    <div class="guest-scan" data-guest-state="{{ state }}">
+        {% if remaining is not none %}
+        <section class="guest-allowance" aria-labelledby="guest-allowance-title" data-guest-remaining="{{ remaining }}">
+            <div class="guest-allowance-heading">
+                <h2 id="guest-allowance-title">{{ ui_icon('shield-check') }} {{ msg('guest.allowance_title') }}</h2>
+                <p>{{ msg('guest.remaining', remaining=remaining, total=total) }}</p>
+            </div>
+            <div class="guest-progress" aria-hidden="true">
+                {% for segment in range(total) %}
+                <span{% if segment < remaining %} data-available{% endif %}></span>
+                {% endfor %}
+            </div>
+            <p class="guest-note">{{ msg('guest.no_account', total=total) }}</p>
+        </section>
+        {% endif %}
+        {% if state == "result" %}
+            <section class="guest-report" aria-labelledby="guest-result-title">
+                <h2 id="guest-result-title">{{ msg('guest.results') }}</h2>
+                <dl class="guest-metrics">
+                    <div><dt>{{ msg('guest.risk') }}</dt><dd>{{ term_msg('classification', result.classification) }}</dd></div>
+                    <div><dt>{{ msg('score.title') }}</dt><dd><bdi dir="ltr">{{ result.score }} / 100</bdi></dd></div>
+                </dl>
+                <p class="guest-note">{{ msg('guest.score_note') }}</p>
+                <h3>{{ msg('guest.findings') }}</h3>
+                <ul>
+                    {% for reason in result.reasons %}<li>{{ reason_msg(reason) }}</li>{% endfor %}
+                </ul>
+                <h3>{{ msg('guest.next') }}</h3>
+                <ul>
+                    {% for step in result.advice %}<li>{{ msg(step) }}</li>{% endfor %}
+                </ul>
+            </section>
+        {% else %}
+            {% set notices = {
+                "invalid": "guest.invalid",
+                "in_progress": "guest.in_progress",
+                "csrf": "guest.csrf",
+                "invalid_form": "guest.invalid_form",
+                "stale": "guest.stale",
+                "issue_limit": "guest.issue_limit",
+                "attempt_limit": "guest.attempt_limit",
+                "work_limit": "guest.work_limit",
+                "unavailable": "guest.unavailable",
+                "failed": "guest.failed"
+            } %}
+            {% if message or state in notices %}
+                <div class="auth-messages" role="alert"><p>{{ msg(message or notices[state]) }}</p></div>
+            {% endif %}
+            {% if csrf %}
+                <form class="auth-form guest-form" method="POST" action="{{ url_for('guest_scan.quick_scan') }}"
+                      aria-describedby="guest-privacy">
+                    <p class="guest-paste-instructions">{{ msg('guest.short_instructions') }}</p>
+                    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                    <div class="auth-field">
+                        <label for="guest-sender">{{ msg('guest.sender') }}</label>
+                        <input id="guest-sender" name="sender" type="email" dir="ltr" required maxlength="254">
+                    </div>
+                    <div class="auth-field">
+                        <label for="guest-subject">{{ msg('guest.subject') }} <span class="guest-optional">{{ msg('guest.optional') }}</span></label>
+                        <input id="guest-subject" name="subject" type="text" maxlength="500" dir="auto">
+                    </div>
+                    <div class="auth-field">
+                        <label for="guest-body">{{ msg('guest.body') }}</label>
+                        <textarea id="guest-body" name="body" required maxlength="50000" rows="6" dir="auto"></textarea>
+                    </div>
+                    <button class="auth-submit" type="submit">{{ msg('guest.submit') }}</button>
+                </form>
+            {% elif state in ("in_progress", "csrf", "invalid_form", "oversized") %}
+                <a href="{{ url_for('guest_scan.quick_scan') }}">{{ msg('guest.open') }}</a>
+            {% endif %}
+        {% endif %}
+        <p id="guest-privacy" class="guest-note">{{ msg('guest.privacy') }}</p>
+        <details class="guest-help">
+            <summary>{{ msg('guest.help') }}</summary>
+            <p>{{ msg('guest.allowance') }}</p>
+            <p>{{ msg('guest.privacy_detail') }}</p>
+            <h3>{{ msg('guest.help_paste') }}</h3>
+            <p>{{ msg('guest.help_paste_detail') }}</p>
+            <h3>{{ msg('guest.help_results') }}</h3>
+            <p>{{ msg('guest.help_results_detail') }}</p>
+            <h3>{{ msg('guest.help_links') }}</h3>
+            <p>{{ msg('guest.help_links_detail') }}</p>
+            <h3>{{ msg('guest.help_workspace') }}</h3>
+            <p>{{ msg('guest.help_workspace_detail') }}</p>
+        </details>
+    </div>
+{% endblock %}
+
+{% block footer %}
+    {% if state == 'spent' or (state == 'result' and remaining == 0) %}
+    <div class="guest-continue">
+        {{ product_cta('guest.spent_short', 'guest.spent_copy',
+                       ('register', 'auth.create_submit'), ('login', 'auth.sign_in')) }}
+    </div>
+    {% elif state == 'result' %}
+    <a class="btn btn-primary btn-lg" href="{{ url_for('guest_scan.quick_scan') }}">{{ msg('guest.another') }}</a>
+    {% elif state in ('invalid', 'issue_limit') %}
+    <div class="guest-continue">
+        <h2>{{ msg('ux.guest_continue') }}</h2>
+        <p>{{ msg('ux.guest_account') }}</p>
+        <div class="guest-account-actions">
+            <a class="btn btn-primary" href="{{ url_for('register') }}">{{ msg('auth.create') }}</a>
+            <a class="btn" href="{{ url_for('login') }}">{{ msg('ux.log_in') }}</a>
+        </div>
+    </div>
+    {% else %}
+    <p><a href="{{ url_for('login') }}">{{ msg('auth.sign_in') }}</a> <span aria-hidden="true">·</span> <a href="{{ url_for('register') }}">{{ msg('auth.create') }}</a></p>
+    {% endif %}
+{% endblock %}

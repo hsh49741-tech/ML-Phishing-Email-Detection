@@ -1,0 +1,37 @@
+{% set steps = ('sender', 'links', 'secrets', 'urgency', 'channel') %}
+<section class="panel pg-extra" id="pgChecklist" aria-labelledby="pgChecklistTitle">
+  <header class="pg-checklist-header">
+    <div>
+      <h2 id="pgChecklistTitle">{{ msg('checklist.title') }}</h2>
+      <p class="pg-checklist-intro">{{ msg('checklist.intro') }}</p>
+    </div>
+    <div class="pg-checklist-meter">
+      <p id="pgChecklistProgress" role="status" aria-atomic="true">{{ msg('checklist.progress', count=0, total=steps|length) }}</p>
+      <div id="pgChecklistSegments" aria-hidden="true">
+        {% for step in steps %}<span></span>{% endfor %}
+      </div>
+    </div>
+  </header>
+  <ol id="pgSafetyChecks" role="list">
+    {% for step in steps %}
+      <li>
+        <label class="pg-check-row">
+          <span class="pg-check-step" aria-hidden="true" dir="ltr">{{ '%02d'|format(loop.index) }}</span>
+          <span class="pg-check-copy">
+            <span class="pg-check-action" id="pg-check-action-{{ step }}">{{ msg('checklist.' ~ step) }}</span>
+            <span class="pg-check-tip" id="pg-check-tip-{{ step }}">{{ msg('checklist.' ~ step ~ '_tip') }}</span>
+          </span>
+          <input type="checkbox" data-pg-check="{{ loop.index0 }}"
+                 aria-labelledby="pg-check-action-{{ step }}" aria-describedby="pg-check-tip-{{ step }}">
+        </label>
+      </li>
+    {% endfor %}
+  </ol>
+  <div class="pg-checklist-completion" id="pgChecklistCompletion" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 12 4 4 8-8"/></svg>
+    <div>
+      <strong>{{ msg('checklist.complete') }}</strong>
+      <p>{{ msg('checklist.complete_advice') }}</p>
+    </div>
+  </div>
+</section>

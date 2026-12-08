@@ -1,0 +1,30 @@
+{% from "_frontend_macros.html" import ui_icon %}
+{% set mascot_url = url_for('static', filename='reference/img/guardian-idle.svg') %}
+<button class="pg-cyber-launcher" type="button" onclick="toggleAIChat(this)" aria-controls="aiChatBox" aria-expanded="false" aria-label="{{ t('chat.title') }}" data-i18n-aria-label="chat.title">
+    <img src="{{ mascot_url }}" width="54" height="54" alt="">
+</button>
+<aside class="ai-chat-box" id="aiChatBox" aria-labelledby="cyberBuddyTitle" hidden>
+    <header class="ai-chat-header">
+        <div class="cyber-buddy-avatar"><img src="{{ mascot_url }}" width="38" height="38" alt=""></div>
+        <div class="pg-cyber-heading">
+            <h2 id="cyberBuddyTitle">{{ msg('chat.title') }}</h2>
+            <p>{{ msg('reference.' ~ ('member_chat' if account_authenticated else 'guest_chat')) }}</p>
+        </div>
+        <button type="button" class="cyber-buddy-close" onclick="setAIChatOpen(false)" aria-label="{{ t('chat.close') }}" data-i18n-aria-label="chat.close">{{ ui_icon('x') }}</button>
+    </header>
+    <div class="ai-chat-messages" id="aiChatMessages" role="log" aria-label="{{ t('chat.log') }}" data-i18n-aria-label="chat.log" tabindex="0">
+        <div class="ai-message ai-bot">{{ msg('chat.welcome' if account_authenticated else 'reference.guest_welcome') }}</div>
+    </div>
+    {% if account_authenticated %}
+        {% if pg_in_analyzer %}
+        <div class="ai-quick-questions"><button type="button" onclick="askWhyDangerous()" id="whyDangerousButton">{{ ui_icon('shield-check') }} <span data-chat-question>{{ msg('chat.quick') }}</span></button></div>
+        {% endif %}
+        <div class="ai-chat-input-area"><input id="aiChatInput" dir="auto" type="text" aria-label="{{ t('chat.input') }}" data-i18n-aria-label="chat.input" placeholder="{{ t('chat.placeholder') }}" data-i18n-placeholder="chat.placeholder" maxlength="2000"><button id="aiSendButton" type="button" onclick="sendAIMessage()">{{ msg('chat.send') }}</button></div>
+    {% else %}
+        <div class="ai-quick-questions pg-cyber-topics">
+        {% for topic in ('sender', 'links', 'attachments', 'requests') %}
+            <button type="button" data-buddy-topic="{{ topic }}">{{ msg('reference.topic_' ~ topic) }}</button>
+        {% endfor %}
+        </div>
+    {% endif %}
+</aside>

@@ -1,0 +1,70 @@
+{% extends "admin_base.html" %}
+{% set title_key = 'admin.title' %}
+{% set intro_key = 'admin.intro' %}
+
+{% block admin_content %}
+    <section class="admin-section" aria-labelledby="admin-totals">
+        <h2 id="admin-totals">{{ msg('admin.summary') }}</h2>
+        <dl class="admin-metrics">
+            <div class="account-panel" data-metric="accounts">
+                <dt>{{ msg('admin.accounts_total') }}</dt>
+                <dd class="admin-value">{{ user_count }}</dd>
+                <dd class="admin-detail">{{ msg('admin.accounts_detail') }}</dd>
+            </div>
+            <div class="account-panel" data-metric="analyses">
+                <dt>{{ msg('admin.analyses_total') }}</dt>
+                <dd class="admin-value">{{ history_count }}</dd>
+                <dd class="admin-detail">{{ msg('admin.analyses_detail') }}</dd>
+            </div>
+        </dl>
+    </section>
+
+    <div class="admin-overview-grid">
+    <section class="account-panel admin-section" aria-labelledby="admin-risk">
+        <h2 id="admin-risk">{{ msg('admin.risks') }}</h2>
+        <p>{{ msg('admin.risks_detail') }}</p>
+        <dl class="admin-stat-list">
+            {% for category, total in risks.items() if category != 'unknown' or total %}
+                <div data-risk="{{ category }}">
+                    <dt>{{ msg('admin.risk_' ~ category) }}</dt><dd>{{ total }}</dd>
+                </div>
+            {% endfor %}
+        </dl>
+    </section>
+
+    <div class="account-grid admin-section">
+        <section class="account-panel">
+            <h2>{{ msg('admin.activity') }}</h2>
+            <dl class="admin-stat-list">
+                <div><dt>{{ msg('admin.recent_analyses') }}</dt><dd>{{ activity.analyses }}</dd></div>
+                <div><dt>{{ msg('admin.recent_success') }}</dt><dd>{{ activity.signed_in }}</dd></div>
+                <div><dt>{{ msg('admin.recent_failed') }}</dt><dd>{{ activity.failed }}</dd></div>
+            </dl>
+        </section>
+        <section class="account-panel">
+            <h2>{{ msg('admin.services') }}</h2>
+            <dl class="admin-stat-list">
+                <div><dt>{{ msg('admin.database') }}</dt><dd class="admin-badge">{{ msg('admin.database_ready') }}</dd></div>
+                <div><dt>{{ msg('admin.model') }}</dt><dd class="admin-badge" data-status="{{ 'active' if model_loaded else 'disabled' }}">{{ msg('admin.model_loaded' if model_loaded else 'admin.model_unavailable') }}</dd></div>
+            </dl>
+        </section>
+    </div>
+
+    </div>
+
+    <section class="account-panel admin-section">
+        <h2>{{ msg('admin.audit') }}</h2>
+        {% if events %}
+            <ul class="admin-event-list">
+                {% for event in events %}
+                    <li>
+                        {{ msg('admin.audit_' ~ event.action) }}
+                        <time dir="ltr" datetime="{{ event.created_at|replace(' ', 'T') }}Z">{{ event.created_at }} UTC</time>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>{{ msg('admin.audit_empty') }}</p>
+        {% endif %}
+    </section>
+{% endblock %}

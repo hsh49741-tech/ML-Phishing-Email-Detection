@@ -1,0 +1,11 @@
+{% from "_frontend_macros.html" import ui_icon %}
+<details class="pg-theme">
+  <summary aria-label="{{ t('appearance.label') }}" data-i18n-aria-label="appearance.label">
+    {{ ui_icon('sun', 'pg-icon-light') }}{{ ui_icon('moon', 'pg-icon-dark') }}
+  </summary>
+  <div class="pg-theme-group" role="group" aria-label="{{ t('appearance.label') }}" data-i18n-aria-label="appearance.label">
+    <button type="button" data-theme-choice="light" aria-pressed="false">{{ ui_icon('sun') }}{{ msg('appearance.light') }}</button>
+    <button type="button" data-theme-choice="dark" aria-pressed="false">{{ ui_icon('moon') }}{{ msg('appearance.dark') }}</button>
+    <button type="button" data-theme-choice="system" aria-pressed="false">{{ ui_icon('monitor') }}{{ msg('appearance.system') }}</button>
+  </div>
+</details>

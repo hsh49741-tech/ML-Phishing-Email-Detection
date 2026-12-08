@@ -1,0 +1,164 @@
+{% extends "account_base.html" %}
+{% set title_key = 'saved.title' %}
+
+{% macro observed(value) -%}
+{{ msg('result.yes' if value is sameas true else ('result.no' if value is sameas false else 'result.unchecked')) }}
+{%- endmacro %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/saved_reports.css') }}">
+<script src="{{ url_for('static', filename='js/saved_reports.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section id="savedReport" class="account-panel saved-report"
+         data-reveal-url="{{ url_for('saved_reports.reveal', report_key=report_key) }}"
+         data-csrf="{{ csrf_token }}" data-expires="{{ expires_epoch }}">
+    <header class="saved-header">
+        <div>
+            <a href="{{ url_for('history', scope='saved') }}">{{ msg('ux.back_saved') }}</a>
+            <dl class="saved-metadata">
+                <div><dt>{{ msg('saved.analyzed') }}</dt><dd><time dir="ltr">{{ analyzed_at }} UTC</time></dd></div>
+                <div><dt>{{ msg('saved.expires') }}</dt><dd><time dir="ltr" datetime="{{ expires_at }}">{{ expires_at[:10] }} {{ expires_at[11:19] }} UTC</time></dd></div>
+            </dl>
+        </div>
+        <button type="button" class="saved-button" id="savedPrintButton" disabled aria-describedby="savedPrintHint">{{ msg('pdf.download') }}</button>
+    </header>
+    <p class="saved-muted">{{ msg('saved.scope') }}</p>
+    <p class="saved-muted" id="savedPrintHint">{{ msg('pdf.reveal_first') }}</p>
+
+    <nav class="saved-views" aria-label="{{ t('report.navigation') }}" data-i18n-aria-label="report.navigation">
+        {% for id, title in [('overview', 'report.overview'), ('email-evidence', 'report.evidence'),
+                             ('domain-urls', 'report.network'), ('recommendations', 'report.actions')] %}
+        <a href="#report-{{ id }}" data-saved-view-link="{{ id }}"{% if loop.first %} aria-current="page"{% endif %}>{{ msg(title) }}</a>
+        {% endfor %}
+    </nav>
+
+    <section data-saved-view="overview" aria-labelledby="savedOverviewHeading">
+        <h2 id="savedOverviewHeading" tabindex="-1">{{ msg('report.overview') }}</h2>
+        <div class="saved-grid">
+            <section class="saved-card saved-assessment" aria-labelledby="savedScoreHeading">
+                <h3 id="savedScoreHeading">{{ msg('score.title') }}</h3>
+                <button type="button" class="saved-dial" id="savedDial" aria-label="{{ t('score.reveal_aria') }}" data-i18n-aria-label="score.reveal_aria">
+                    <bdi id="savedNumber" dir="ltr">—</bdi>
+                </button>
+                <button type="button" class="saved-button saved-primary" id="savedReveal">{{ msg('score.reveal') }}</button>
+                <p id="savedStatus" class="saved-muted" role="status"></p>
+                <p id="savedClassification" hidden></p>
+                <dl id="savedModel" hidden>
+                    <div><dt>{{ msg('result.prediction') }}</dt><dd id="savedPrediction"></dd></div>
+                    <div><dt>{{ msg('result.probability') }}</dt><dd><bdi dir="ltr" id="savedProbability"></bdi></dd></div>
+                </dl>
+            </section>
+            <section class="saved-card">
+                <h3>{{ msg('report.findings') }}</h3>
+                <ul class="saved-shortcuts">
+                    <li><bdi dir="ltr">{{ evidence.phrase_count }}</bdi> <a href="#report-email-evidence" data-saved-view-link="email-evidence">{{ msg('report.phrase_matches') }}</a></li>
+                    <li><bdi dir="ltr">{{ evidence.urls|length }}</bdi> <a href="#report-domain-urls" data-saved-view-link="domain-urls">{{ msg('report.links_found') }}</a></li>
+                </ul>
+                <p id="savedFindingsLocked" class="saved-muted">{{ msg('saved.findings_locked') }}</p>
+                <ul id="savedFindings" hidden></ul>
+            </section>
+        </div>
+    </section>
+
+    <section data-saved-view="email-evidence" aria-labelledby="savedEmailHeading" hidden>
+        <h2 id="savedEmailHeading" tabindex="-1">{{ msg('report.evidence') }}</h2>
+        <div class="saved-grid">
+            <section class="saved-card">
+                <h3>{{ msg('report.sender_syntax') }}</h3>
+                <p>{{ msg('report.syntax_pass' if evidence.sender_valid else 'report.syntax_failed') }}</p>
+                <p class="saved-muted">{{ msg('report.sender_scope') }}</p>
+            </section>
+            <section class="saved-card">
+                <h3>{{ msg('result.content') }}</h3>
+                <p>{{ msg('result.phrases') }} <bdi dir="ltr">{{ evidence.phrase_count }}</bdi></p>
+                {% if evidence.phrases %}
+                <ul class="saved-shortcuts">{% for phrase in evidence.phrases %}<li><bdi dir="ltr">{{ phrase }}</bdi></li>{% endfor %}</ul>
+                {% else %}<p>{{ msg('result.no_phrases') }}</p>{% endif %}
+            </section>
+        </div>
+        <p class="saved-muted">{{ msg('saved.original_omitted') }}</p>
+    </section>
+
+    <section data-saved-view="domain-urls" aria-labelledby="savedNetworkHeading" hidden>
+        <h2 id="savedNetworkHeading" tabindex="-1">{{ msg('report.network') }}</h2>
+        {% set domain = evidence.domain %}
+        {% set unavailable = domain.status in ['DNS lookup timed out', 'DNS servers unavailable', 'DNS lookup failed'] %}
+        <div class="saved-grid">
+            <section class="saved-card">
+                <h3>{{ msg('result.domain') }}</h3>
+                {% if domain.host %}<p><bdi dir="ltr">{{ domain.host }}</bdi></p>{% endif %}
+                {% if domain.host and (domain.host == 'example' or domain.host.endswith('.example')) %}
+                <p class="saved-muted">{{ msg('report.example_dns') }}</p>
+                {% endif %}
+                <p>{{ msg(dns_label) }}</p>
+                <dl class="saved-diagnostics">
+                    <div><dt>{{ msg('report.dns_record') }}</dt><dd>{{ msg('report.record_returned' if domain.dns_exists else ('result.unchecked' if domain.status == 'Not checked' else 'report.record_unconfirmed')) }}</dd></div>
+                    <div><dt>{{ msg('report.mx_record') }}</dt><dd>{{ msg('report.mx_returned' if domain.mx_exists else ('result.unchecked' if domain.status == 'Not checked' else ('report.lookup_unavailable' if unavailable else ('report.no_mx_target' if domain.status == 'DNS lookup successful' else 'report.no_mx_confirmed')))) }}</dd></div>
+                    <div><dt>{{ msg('result.mail_servers') }}</dt><dd>
+                        {% if domain.mail_hosts %}
+                        <ul>{% for host in domain.mail_hosts %}<li>{% if host %}<bdi dir="ltr">{{ host }}</bdi>{% else %}{{ msg('saved.host_omitted') }}{% endif %}</li>{% endfor %}</ul>
+                        {% else %}{{ msg('report.lookup_unavailable' if unavailable else ('result.unchecked' if domain.status == 'Not checked' else 'result.none')) }}{% endif %}
+                    </dd></div>
+                </dl>
+                <p>{{ msg('report.heuristic') }}
+                    {% if domain.keyword %}{{ msg('diagnostic.keyword', word=domain.keyword) }}
+                    {% elif domain.keyword_signal %}{{ msg('saved.host_omitted') }}
+                    {% elif not domain.present %}{{ msg('diagnostic.no_domain') }}
+                    {% elif not domain.valid_format %}{{ msg('diagnostic.bad_domain') }}
+                    {% else %}{{ msg('diagnostic.no_keyword') }}{% endif %}
+                </p>
+            </section>
+            <section class="saved-card">
+                <h3>{{ msg('result.urls') }}</h3>
+                <p class="saved-muted">{{ msg('report.url_scope') }}</p>
+                {% if evidence.urls %}
+                <p>{{ msg('result.url_count') }} <bdi dir="ltr">{{ evidence.urls|length }}</bdi></p>
+                {% for link in evidence.urls %}
+                <details class="saved-disclosure">
+                    <summary>{% if link.host %}<bdi dir="ltr">{{ link.host }}</bdi>{% else %}{{ msg('saved.host_omitted') }}{% endif %}</summary>
+                    {% if link.host and (link.host == 'example' or link.host.endswith('.example')) %}<p class="saved-muted">{{ msg('report.example_url') }}</p>{% endif %}
+                    <dl class="saved-diagnostics">
+                        <div><dt>{{ msg('report.https_scheme') }}</dt><dd>{{ observed(link.https) }}</dd></div>
+                        <div><dt>{{ msg('result.ip') }}</dt><dd>{{ observed(link.ip) }}</dd></div>
+                        <div><dt>{{ msg('saved.hostname_dots') }}</dt><dd>{{ observed(link.many_dots) }}</dd></div>
+                        <div><dt>{{ msg('result.url_word') }}</dt><dd>{{ observed(link.keyword) }}</dd></div>
+                        <div><dt>{{ msg('result.mismatch') }}</dt><dd>{{ observed(link.mismatch if link.matches_sender is not none else none) }}</dd></div>
+                        <div><dt>{{ msg('result.special_characters') }}</dt><dd><bdi dir="ltr">{{ link.special_characters }}</bdi></dd></div>
+                    </dl>
+                </details>
+                {% endfor %}
+                {% else %}<p>{{ msg('result.no_urls') }}</p>{% endif %}
+            </section>
+        </div>
+    </section>
+
+    <section data-saved-view="recommendations" aria-labelledby="savedActionsHeading" hidden>
+        <h2 id="savedActionsHeading" tabindex="-1">{{ msg('report.actions') }}</h2>
+        <div class="saved-card" id="savedAdviceLocked">
+            <p>{{ msg('recommendations.locked') }}</p>
+            <a href="#report-overview" data-saved-view-link="overview">{{ msg('report.view_overview') }}</a>
+        </div>
+        <div id="savedAdvice" class="saved-advice" hidden></div>
+    </section>
+
+    <details class="saved-delete">
+        <summary>{{ msg('saved.delete') }}</summary>
+        <form method="post" action="{{ url_for('saved_reports.delete', report_key=report_key) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label><input type="checkbox" name="confirm" value="yes" required> {{ msg('saved.delete_confirmation') }}</label>
+            <button type="submit" class="saved-button">{{ msg('saved.delete') }}</button>
+        </form>
+    </details>
+</section>
+<section id="savedPrint" hidden aria-label="{{ t('saved.title') }}">
+    <h1>PhishGuard</h1>
+    <p>{{ msg('saved.print_title') }}</p>
+    <p>{{ msg('saved.analyzed') }} <bdi dir="ltr">{{ analyzed_at }} UTC</bdi></p>
+    <p>{{ msg('saved.scope') }}</p>
+    <p id="savedPrintLocked">{{ msg('pdf.reveal_first') }}</p>
+    <div id="savedPrintAssessment"></div>
+</section>
+<noscript><p>{{ msg('saved.javascript') }}</p></noscript>
+{% endblock %}

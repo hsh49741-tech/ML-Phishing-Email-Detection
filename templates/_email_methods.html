@@ -1,0 +1,31 @@
+{% from "_frontend_macros.html" import ui_icon %}
+<fieldset class="pg-email-methods" id="pgEmailMethods">
+    <legend>{{ msg('upload.method') }}</legend>
+    <div class="pg-email-method-options">
+        <label>
+            <input type="radio" name="pgEmailMethod" value="manual" aria-labelledby="pgMethodManual" aria-describedby="pgMethodManualHint" checked>
+            {{ ui_icon('mail-search') }}<span class="pg-method-copy">
+                <span class="pg-method-title" id="pgMethodManual">{{ msg('upload.manual') }}</span>
+                <span class="pg-method-caption" id="pgMethodManualHint">{{ msg('upload.manual_caption') }}</span>
+            </span>
+        </label>
+        <label>
+            <input type="radio" name="pgEmailMethod" value="eml" aria-controls="pgUploadPanel" aria-labelledby="pgMethodEml" aria-describedby="pgMethodEmlHint">
+            {{ ui_icon('file-text') }}<span class="pg-method-copy">
+                <span class="pg-method-title" id="pgMethodEml">{{ msg('upload.eml') }}</span>
+                <span class="pg-method-caption" id="pgMethodEmlHint">{{ msg('upload.eml_caption') }}</span>
+            </span>
+        </label>
+        <label>
+            <input type="radio" name="pgEmailMethod" value="screenshot" aria-controls="pgUploadPanel" aria-labelledby="pgMethodScreenshot" aria-describedby="pgMethodScreenshotHint">
+            {{ ui_icon('scan-text') }}<span class="pg-method-copy">
+                <span class="pg-method-title" id="pgMethodScreenshot">{{ msg('upload.screenshot') }}</span>
+                <span class="pg-method-caption" id="pgMethodScreenshotHint">{{ msg('shell.screenshot_method') }}</span>
+            </span>
+        </label>
+        <a class="pg-bulk-method btn" href="{{ url_for('bulk_analysis.page') }}">
+            {{ ui_icon('file-spreadsheet') }}
+            <span class="pg-method-copy"><span class="pg-method-title">{{ msg('shell.multiple_files') }}</span><span class="pg-method-caption"><bdi dir="ltr">EML / MSG</bdi></span></span>
+        </a>
+    </div>
+</fieldset>

@@ -1,0 +1,130 @@
+{% set report_views = [
+  ('overview', 'report.overview', '◈'),
+  ('email-evidence', 'report.evidence', '≡'),
+  ('domain-urls', 'report.network', '◎'),
+  ('recommendations', 'report.actions', '↗')
+] %}
+<section class="results pg-report pg-score-locked" id="results" style="display:none" aria-labelledby="pgReportTitle">
+  <header class="pg-report-header">
+    <div class="results-head">
+      <h2 id="pgReportTitle" tabindex="-1"><span class="pg-result-shield" aria-hidden="true">✓</span>{{ msg('workspace.assessment') }}</h2>
+    </div>
+    <div class="pg-report-actions" id="pgReportActions">
+      <button type="button" id="pgDownloadPDF" disabled aria-describedby="pgPrintAvailability">{{ msg('pdf.download') }}</button>
+    </div>
+    <dl class="pg-report-identity">
+      <div><dt>{{ msg('analyzer.sender') }}</dt><dd><bdi id="pgReportSender" dir="ltr"></bdi></dd></div>
+      <div><dt>{{ msg('analyzer.subject') }}</dt><dd><bdi id="pgReportSubject" dir="auto"></bdi></dd></div>
+    </dl>
+  </header>
+  {% if saved_reports_enabled %}<p id="pgSaveReportStatus" role="status" hidden></p>{% endif %}
+  <nav class="pg-report-nav" aria-label="{{ t('report.navigation') }}" data-i18n-aria-label="report.navigation">
+    {% for id, key, icon in report_views %}
+    <a href="#report-{{ id }}" data-report-view-link="{{ id }}"{% if loop.first %} aria-current="page"{% endif %}>
+      <span aria-hidden="true">{{ icon }}</span>{{ msg(key) }}
+    </a>
+    {% endfor %}
+  </nav>
+
+  <section class="pg-report-view pg-report-overview" data-report-view="overview" aria-labelledby="pgOverviewTitle">
+    <h3 id="pgOverviewTitle" tabindex="-1">{{ msg('report.overview') }}</h3>
+    <div class="pg-overview-layout">
+      <section class="pg-score-feature score-panel" id="pgTrustScore" aria-labelledby="pgTrustTitle">
+        <h4 id="pgTrustTitle">{{ msg('score.title') }}</h4>
+        <button type="button" id="pgAnimateScoreButton">{{ msg('score.reveal') }}</button>
+        <p id="pgPrintAvailability">{{ msg('pdf.reveal_first') }}</p>
+        <div class="score-ring" id="scoreRing" role="button" tabindex="0"
+             aria-label="{{ t('score.reveal_aria') }}" data-i18n-aria-label="score.reveal_aria">
+          <div class="score-center"><b id="scoreNumber" dir="ltr">—</b><span>{{ msg('result.email_trust') }}</span></div>
+        </div>
+        <span id="pgScoreReadout" class="pg-report-sr-only" role="status"></span>
+        <p class="pg-score-locked-copy">{{ msg('report.score_locked') }}</p>
+        <div id="scoreResult"></div>
+        <div id="riskResult"></div>
+      </section>
+      <div class="pg-overview-findings">
+        <section class="pg-findings-ledger" aria-labelledby="pgFindingsTitle">
+          <h4 id="pgFindingsTitle">{{ msg('report.findings') }}</h4>
+          <div id="reasonsResult"></div>
+        </section>
+        <section class="pg-report-model" aria-labelledby="pgModelTitle">
+          <h4 id="pgModelTitle">{{ msg('result.ml') }}</h4>
+          <p id="pgModelLocked" class="pg-report-note">{{ msg('report.model_locked') }}</p>
+          <div id="pgModelDetails" hidden>
+            <p id="mlResult"></p>
+            <p class="pg-report-note">{{ msg('report.model_scope') }}</p>
+          </div>
+        </section>
+        <div class="pg-evidence-links">
+          <a href="#report-email-evidence" data-report-view-link="email-evidence">
+            <b id="pgEvidencePhraseCount"></b>
+            <span>{{ msg('report.phrase_matches') }}</span>
+          </a>
+          <a href="#report-domain-urls" data-report-view-link="domain-urls">
+            <b id="pgEvidenceUrlCount"></b>
+            <span>{{ msg('report.links_found') }}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-report-view pg-report-evidence" data-report-view="email-evidence" aria-labelledby="pgEvidenceTitle" hidden>
+    <h3 id="pgEvidenceTitle" tabindex="-1">{{ msg('report.evidence') }}</h3>
+    <div class="pg-evidence-document">
+      <div class="pg-evidence-header">
+        <section aria-labelledby="pgSenderCheckTitle">
+          <h4 id="pgSenderCheckTitle">{{ msg('report.sender_syntax') }}</h4>
+          <div id="emailResult"></div>
+          <p class="pg-report-note">{{ msg('report.sender_scope') }}</p>
+        </section>
+        <section aria-labelledby="pgContentCheckTitle">
+          <h4 id="pgContentCheckTitle">{{ msg('result.content') }}</h4>
+          <div id="contentResult"></div>
+          <p class="pg-report-note">{{ msg('report.phrase_scope') }}</p>
+        </section>
+      </div>
+      <details id="pgHighlighter" class="pg-report-disclosure" style="display:none">
+        <summary>{{ msg('report.original') }}</summary>
+        <p>{{ msg('report.highlight_scope') }}</p>
+        <dl class="pg-original-subject">
+          <dt>{{ msg('analyzer.subject') }}</dt>
+          <dd id="pgHighlightedSubject" dir="auto"></dd>
+        </dl>
+        <div class="pg-highlight-text" id="pgHighlightedEmail" dir="auto"></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="pg-report-view pg-report-network" data-report-view="domain-urls" aria-labelledby="pgNetworkTitle" hidden>
+    <h3 id="pgNetworkTitle" tabindex="-1">{{ msg('report.network') }}</h3>
+    <div class="pg-network-layout">
+      <section class="pg-network-domain" aria-labelledby="pgDomainTitle">
+        <h4 id="pgDomainTitle">{{ msg('result.domain') }}</h4>
+        <div id="domainResult"></div>
+      </section>
+      <section class="pg-network-urls" aria-labelledby="pgLinksTitle">
+        <h4 id="pgLinksTitle">{{ msg('result.urls') }}</h4>
+        <p class="pg-report-note">{{ msg('report.url_scope') }}</p>
+        <div id="urlResult"></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="pg-report-view pg-report-recommendations" data-report-view="recommendations" aria-labelledby="pgActionsTitle" hidden>
+    <h3 id="pgActionsTitle" tabindex="-1">{{ msg('report.actions') }}</h3>
+    <div class="pg-recommendations-layout" id="pgRecommendations">
+      <div class="pg-recommendations-intro">
+        <p>{{ msg('recommendations.intro') }}</p>
+        <p class="pg-report-note">{{ msg('engine.warning') }}</p>
+      </div>
+      <div class="pg-recommendations-content">
+        <div id="pgRecommendationLocked">
+          <p>{{ msg('recommendations.locked') }}</p>
+          <a href="#report-overview" data-report-view-link="overview">{{ msg('report.view_overview') }}</a>
+        </div>
+        <div id="pgRecommendationList"></div>
+      </div>
+    </div>
+  </section>
+</section>

@@ -1,0 +1,54 @@
+/* Saved reports use the account shell and remain separate from the live report. */
+.saved-report { display: grid; gap: 1rem; min-width: 0; }
+.saved-report [hidden] { display: none !important; }
+.saved-header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: start; justify-content: space-between; }
+.saved-header a, .saved-report a { color: #9ee7ff; text-underline-offset: .2em; }
+.saved-metadata, .saved-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+.saved-metadata { margin: .85rem 0 0; }
+.saved-report dl { margin-block-end: 0; }
+.saved-report dt, .saved-muted { color: #b0c4dc; }
+.saved-report dd { margin: .2rem 0 0; }
+.saved-report p, .saved-report ul { margin-block: .5rem; }
+.saved-report h2, .saved-report h3 { margin-block: 0 .7rem; }
+.saved-views { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; border-block-end: 1px solid #33465d; padding-block-end: .5rem; }
+.saved-views a { text-decoration: none; }
+.saved-views a, .saved-button { border: 1px solid #415b73; border-radius: .45rem; padding: .55rem .7rem; min-height: 44px; display: inline-grid; place-content: center; text-align: center; overflow-wrap: anywhere; }
+.saved-button { background: #152a40; color: #e1f3ff; font: inherit; font-weight: 650; cursor: pointer; }
+.saved-button:disabled { opacity: .6; cursor: default; }
+.saved-primary, .saved-views a[aria-current="page"] { background: #143749; border-color: #64c5db; color: #e7fcff; }
+.saved-report :focus-visible { outline: 2px solid #8ee9ff; outline-offset: 4px; }
+.saved-card, .saved-advice details { min-width: 0; background: #101d30; border: 1px solid #324861; border-radius: .65rem; padding: clamp(.7rem, 2vw, 1.25rem); overflow-wrap: anywhere; }
+.saved-assessment { --score-color: #80d5e8; text-align: center; }
+.saved-assessment[data-category="legitimate"] { --score-color: #87eac7; }
+.saved-assessment[data-category="review"] { --score-color: #ffcf88; }
+.saved-assessment[data-category="phishing"] { --score-color: #ffa2b0; }
+.saved-dial { display: grid; place-items: center; margin: .9rem auto; width: min(9rem, 100%); aspect-ratio: 1; border: .25rem solid var(--score-color); background: #14283d; color: var(--score-color); border-radius: 50%; font: 750 clamp(1.2rem, 3vw, 2rem)/1 system-ui, sans-serif; cursor: pointer; }
+.saved-dial[aria-disabled="true"], .saved-button[aria-disabled="true"] { cursor: progress; }
+.saved-assessment dl, .saved-diagnostics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.saved-diagnostics div { border-block-start: 1px solid #35485f; padding-block-start: .4rem; }
+.saved-diagnostics ul, .saved-shortcuts { padding-inline-start: 1.3rem; }
+.saved-shortcuts li, #savedFindings li { margin-block: .4rem; }
+.saved-disclosure, .saved-delete { border-block-start: 1px solid #364d63; padding-block: .55rem; }
+.saved-report summary { min-height: 44px; cursor: pointer; padding-block: .6rem; }
+.saved-advice { display: grid; gap: .55rem; }
+.saved-delete form { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
+.saved-delete input { inline-size: 1rem; block-size: 1rem; vertical-align: middle; }
+.pg-save-report-option { display: grid; gap: .25rem; padding: .7rem; margin-block: .6rem; border: 1px solid #415b73; border-radius: .45rem; overflow-wrap: anywhere; }
+.pg-save-report-option label { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
+.pg-save-report-option input[type="checkbox"] { width: 1rem; height: 1rem; padding: 0; flex: none; appearance: auto; accent-color: #86e7f7; }
+.pg-save-report-option small { color: #b0c4dc; }
+#pgSaveReportStatus a { color: #9ee7ff; text-underline-offset: .2em; }
+@media (max-width: 620px) {
+    .saved-grid { grid-template-columns: minmax(0, 1fr); }
+    .saved-views { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 375px) {
+    .saved-metadata { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+    .account-page:has(#savedPrint) { min-block-size: 0; background: #fff; color: #111; }
+    .account-page:has(#savedPrint) > :not(main),
+    .account-page:has(#savedPrint) main > :not(#savedPrint) { display: none !important; }
+    .account-page:has(#savedPrint) main, #savedPrint { max-width: none; width: auto; margin: 0; padding: 0; background: #fff; color: #111; }
+    #savedPrint [hidden] { display: none !important; }
+}

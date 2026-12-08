@@ -1,0 +1,202 @@
+
+.admin-overview-grid { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 14px; align-items: start; }
+.admin-overview-grid .account-grid { grid-template-columns: minmax(0,1fr); }
+.admin-section { margin-block: 0 14px; }
+@media (max-width: 680px) { .admin-overview-grid { grid-template-columns: minmax(0,1fr); gap: 0; } }
+.admin-section > h2 { margin-block-start: 0; font-size: 1.15rem; }
+.admin-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+}
+.admin-metrics dt { font-weight: 700; }
+.admin-value {
+    margin: 4px 0;
+    color: var(--auth-accent);
+    font-size: clamp(1.55rem, 3vw, 2.1rem);
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+.admin-detail {
+    margin: 0;
+    color: var(--auth-muted);
+    font-size: .875rem;
+}
+
+.admin-stat-list { margin: 12px 0 0; }
+.admin-stat-list > div,
+.admin-event-list > li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding-block: 8px;
+    border-block-end: 1px solid var(--auth-line);
+}
+.admin-stat-list > div:last-child,
+.admin-event-list > li:last-child { border: 0; }
+.admin-stat-list dd { margin: 0; font-weight: 700; }
+.admin-stat-list [data-risk="phishing"] dd { color: #ffb1ba; }
+.admin-stat-list [data-risk="suspicious"] dd { color: #ffcf8b; }
+.admin-stat-list [data-risk="legitimate"] dd { color: #9ae5cb; }
+.admin-event-list { margin: 10px 0 0; padding: 0; list-style: none; }
+.admin-event-list time { color: var(--auth-muted); font-size: .825rem; }
+
+.admin-filter {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block-end: 18px;
+}
+.admin-filter select,
+.admin-button {
+    min-block-size: 44px;
+    max-inline-size: 100%;
+    padding: 6px 10px;
+    border: 1px solid var(--auth-input-line);
+    border-radius: 7px;
+    color: var(--auth-text);
+    background: var(--auth-brand);
+    font: inherit;
+    font-size: .88rem;
+}
+.admin-button { cursor: pointer; }
+.admin-button:hover { border-color: var(--auth-accent); }
+.admin-filter select:focus-visible,
+.admin-actions-cell summary:focus-visible {
+    outline: 2px solid var(--auth-accent);
+    outline-offset: 3px;
+}
+
+.admin-users {
+    inline-size: 100%;
+    border-collapse: collapse;
+    text-align: start;
+    font-size: .875rem;
+    table-layout: fixed;
+}
+.admin-users th,
+.admin-users td {
+    padding: 9px 7px;
+    border-block-end: 1px solid var(--auth-line);
+    text-align: start;
+    vertical-align: top;
+}
+.admin-users th { color: var(--auth-muted); }
+.admin-users th:first-child { inline-size: 25%; }
+.admin-users th:last-child { inline-size: 25%; }
+.admin-identity > bdi { display: block; color: var(--auth-muted); }
+.admin-badge {
+    display: inline-block;
+    padding: 1px 7px;
+    border: 1px solid var(--auth-line);
+    border-radius: 6px;
+    color: var(--auth-accent);
+    background: var(--auth-brand);
+    font-size: .82rem;
+}
+.admin-badge[data-status="active"] { color: var(--success-text); }
+.admin-badge[data-status="disabled"] { color: var(--danger-text); }
+.admin-actions-cell summary {
+    min-block-size: 44px;
+    padding: 10px 6px;
+    border-radius: 6px;
+    color: var(--auth-accent);
+    cursor: pointer;
+}
+.admin-actions-cell details[open] {
+    padding: 5px;
+    border: 1px solid var(--auth-line);
+    border-radius: 7px;
+}
+.admin-actions-cell form label {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-block-end: 8px;
+}
+.admin-actions-cell input { accent-color: var(--auth-accent); }
+.admin-cell-label { display: none; }
+.admin-pagination { align-items: center; margin-block-start: 14px; }
+.admin-pagination > span { color: var(--auth-muted); margin-inline-end: auto; }
+
+@media (max-width: 730px) {
+    .admin-users,
+    .admin-users tbody { display: block; }
+    .admin-users thead {
+        position: absolute;
+        clip-path: inset(50%);
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+    .admin-users tbody tr {
+        display: grid;
+        gap: 6px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 10px;
+        margin-block-end: 8px;
+        border: 1px solid var(--auth-line);
+        border-radius: 8px;
+    }
+    .admin-users td { padding: 0; border: 0; }
+    .admin-users :is(.admin-identity, .admin-actions-cell) { grid-column: 1 / -1; }
+    .admin-cell-label {
+        display: block;
+        color: var(--auth-muted);
+        font-size: .8rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-metrics { grid-template-columns: minmax(0, 1fr); }
+}
+
+.admin-lifecycle-context { margin-block-start: 12px; }
+.admin-lifecycle-context time { display: inline-block; }
+.admin-lifecycle-metrics > div { display: flex; flex-direction: column; justify-content: space-between; }
+.admin-lifecycle-metrics dt { overflow-wrap: anywhere; }
+.admin-lifecycle-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.75rem), 1fr));
+    gap: 12px;
+}
+.admin-lifecycle-field { display: grid; align-content: end; gap: 5px; min-inline-size: 0; }
+.admin-lifecycle-field label { color: var(--auth-text); font-size: .88rem; font-weight: 600; }
+.admin-lifecycle-field :is(input, select) {
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 44px;
+    padding: 6px 10px;
+    border: 1px solid var(--auth-input-line);
+    border-radius: var(--radius, 7px);
+    background: var(--surface-2, var(--auth-brand));
+    color: var(--auth-text);
+    font: inherit;
+}
+.admin-lifecycle-buttons { align-items: center; flex-wrap: wrap; }
+.admin-lifecycle-buttons > :is(a, button) { min-block-size: 44px; }
+.admin-lifecycle-table :is(th, td) { overflow-wrap: anywhere; }
+.admin-lifecycle-table time { display: inline-block; }
+.admin-lifecycle-table th:last-child { inline-size: 32%; }
+#account-registered-users th:first-child { inline-size: 36%; }
+#account-lifecycle-events th { inline-size: 50%; }
+
+@media (min-width: 1150px) {
+    .admin-lifecycle-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+    .admin-lifecycle-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .admin-lifecycle-metrics > div { padding: 12px; }
+    .admin-lifecycle-metrics dt { font-size: .86rem; line-height: 1.35; }
+}
+
+@media (max-width: 390px) {
+    .admin-lifecycle-table tbody tr { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,89 @@
+{% extends "account_base.html" %}
+{% from "_frontend_macros.html" import ui_icon %}
+{% set title_key = 'completion.bulk' %}
+{% set intro_key = 'completion.bulk_intro' %}
+{% set account_heading_in_content = true %}
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace_completion.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/bulk_analysis.css') }}">
+<script src="{{ url_for('static', filename='js/bulk_analysis.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><h1>{{ msg(title_key) }}</h1><p>{{ msg(intro_key) }}</p></div>
+  <a class="btn" href="{{ url_for('bulk_analysis.template', lang=report_lang) }}">{{ ui_icon('file-spreadsheet') }} {{ msg('completion.template') }}</a>
+</header>
+<div class="completion-grid bulk-completion-grid">
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">{{ msg('bulk.choose_title') }}</h2></div>
+    <div class="card-body stack">
+      <ol id="batch-steps" class="wizard">
+        {% for key in ('completion.upload','completion.map','completion.process','completion.export') %}<li class="wizard-step{% if loop.first %} is-current{% endif %}"{% if loop.first %} aria-current="step"{% endif %}><b>{{ loop.index }}</b>{{ msg(key) }}</li>{% endfor %}
+      </ol>
+      <form id="bulk-form" class="stack" enctype="multipart/form-data" novalidate
+            data-csrf="{{ analysis_csrf_token() }}" data-prepare="{{ url_for('bulk_analysis.prepare') }}"
+            data-process="{{ url_for('bulk_analysis.process') }}" data-export="{{ url_for('bulk_analysis.workbook') }}"
+            data-max="{{ max_files }}" data-file-limit="{{ file_limit * 1048576 }}" data-image-limit="{{ image_limit }}"
+            data-total-limit="{{ mixed_limit }}" data-sheet-limit="{{ sheet_limit }}">
+        <fieldset class="fieldset">
+          <legend>{{ msg('completion.batch_type') }}</legend>
+          <div class="cluster">
+            <label><input type="radio" name="mode" value="files" checked> {{ msg('completion.mixed') }}</label>
+            <label><input type="radio" name="mode" value="sheet"> <bdi>Excel / CSV</bdi></label>
+          </div>
+        </fieldset>
+        <div class="dropzone" id="bulk-drop">
+          <label for="bulk-files">{{ ui_icon('file-spreadsheet') }} {{ msg('completion.drop') }}</label>
+          <input type="file" id="bulk-files" accept=".eml,.msg,.png,.jpg,.jpeg" multiple>
+        </div>
+        <p class="bulk-help" id="bulk-limits">{{ msg('completion.mixed_limits', count=max_files, size=mixed_limit // 1048576, file=file_limit, image=image_limit // 1048576) }}</p>
+        <p class="bulk-help" id="bulk-sheet-limits" hidden>{{ msg('completion.sheet_limits', rows=row_limit, size=sheet_limit // 1048576) }}</p>
+        <p id="bulk-total" role="status"></p><ul id="bulk-selected" class="stack-sm"></ul>
+        <button type="button" class="btn btn-primary" id="bulk-prepare" disabled>{{ msg('completion.prepare') }}</button>
+        <section id="bulk-review" hidden aria-labelledby="bulk-review-title" class="stack">
+          <h3 id="bulk-review-title" tabindex="-1">{{ msg('completion.map') }}</h3>
+          <div id="bulk-column-map" class="grid-3" hidden></div>
+          <div id="bulk-review-rows" class="stack"></div>
+          <label class="bulk-confirm"><input type="checkbox" name="confirmed"> {{ msg('completion.batch_confirm') }}</label>
+          <button type="submit" class="btn btn-primary" disabled>{{ msg('completion.start') }}</button>
+        </section>
+      </form>
+      <progress id="bulk-progress" aria-label="{{ t('completion.process') }}" hidden></progress>
+      <p id="bulk-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+  <aside class="card">
+    <div class="card-header"><h2 class="card-title">{{ msg('completion.how') }}</h2></div>
+    <div class="card-body stack">
+      <ol class="how-list">
+        {% for key in ('completion.guide_upload','completion.guide_review','completion.guide_process','completion.guide_export') %}<li><p>{{ msg(key) }}</p></li>{% endfor %}
+      </ol>
+      <p>{{ msg('bulk.privacy') }}</p><a href="{{ url_for('home') }}#pgAnalyzer">{{ msg('bulk.single') }}</a>
+    </div>
+  </aside>
+</div>
+<section class="card completion-section" id="bulk-results" aria-labelledby="bulk-results-heading" hidden>
+  <div class="card-header"><h2 class="card-title" id="bulk-results-heading" tabindex="-1">{{ msg('bulk.results') }}</h2></div>
+  <div class="card-body stack">
+    <p id="bulk-result-count"></p>
+    <div class="cluster bulk-result-controls">
+      <label>{{ msg('completion.filter') }} <select id="bulk-filter" class="input">
+        <option value="all">{{ msg('completion.all') }}</option>
+        <option value="failed">{{ msg('bulk.failed') }}</option>
+        {% for category in ('legitimate', 'review', 'phishing') %}<option value="classification.{{ category }}">{{ msg('classification.' ~ category) }}</option>{% endfor %}
+      </select></label>
+      <label>{{ msg('completion.report_language') }} <select id="bulk-export-language" class="input">
+        <option value="en" lang="en"{% if report_lang == 'en' %} selected{% endif %}>English</option>
+        <option value="ar" lang="ar"{% if report_lang == 'ar' %} selected{% endif %}>العربية</option>
+      </select></label>
+      <button type="button" class="btn btn-primary" id="bulk-export">{{ msg('completion.download_workbook') }}</button>
+    </div>
+    <ol id="bulk-result-list" class="bulk-results-list"></ol>
+    <p id="bulk-no-match" hidden>{{ msg('completion.no_results') }}</p>
+  </div>
+</section>
+<section class="card completion-section" id="your-batches">
+  <div class="card-header"><h2 class="card-title">{{ msg('completion.your_batches') }}</h2></div>
+  <div class="card-body stack"><p>{{ msg('completion.transient_batches') }}</p><p id="batch-summary">{{ msg('completion.no_batches') }}</p><a id="batch-latest" href="#bulk-results" hidden>{{ msg('bulk.results') }}</a></div>
+</section>
+{% endblock %}

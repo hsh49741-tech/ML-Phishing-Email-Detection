@@ -1,0 +1,41 @@
+{% extends "account_base.html" %}
+{% from "_frontend_macros.html" import ui_icon %}
+{% set title_key = 'completion.profile' %}
+{% set intro_key = 'account.intro' %}
+{% set account_heading_in_content = true %}
+{% block extra_styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace_completion.css') }}">{% endblock %}
+{% block content %}
+<header class="page-header"><div><h1>{{ msg(title_key) }}</h1><p>{{ msg(intro_key) }}</p></div>
+<a class="btn" href="{{ url_for('account.settings', _anchor='change-password') }}">{{ msg('settings.password_heading') }}</a></header>
+<div class="profile-grid">
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">{{ ui_icon('user') }} {{ msg('account.details') }}</h2></div>
+    <div class="card-body stack">
+      <div class="cluster-lg profile-summary"><span class="avatar avatar-lg" aria-hidden="true">{{ user.username[:2]|upper }}</span>
+        <div><strong><bdi>{{ user.username }}</bdi></strong><div><bdi dir="ltr">{{ user.email }}</bdi></div></div></div>
+      {% if error %}<p class="alert alert-danger" role="alert">{{ msg(error) }}</p>{% endif %}
+      <form method="post" action="{{ url_for('account.profile') }}" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ settings_csrf_token() }}">
+        <label class="stack-sm" for="display-name">{{ msg('completion.full_name') }}<input class="input" id="display-name" type="text" name="display_name" dir="auto" value="{{ user.username }}" autocomplete="name" minlength="3" maxlength="40" required></label>
+        <label class="stack-sm" for="profile-email">{{ msg('auth.address') }}<input class="input" id="profile-email" type="email" dir="ltr" value="{{ user.email }}" readonly></label>
+        <p>{{ msg('completion.email_readonly') }}</p>
+        <button class="btn btn-primary" type="submit">{{ msg('completion.save') }}</button>
+      </form>
+    </div>
+  </section>
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">{{ msg('workspace.nav_account') }}</h2></div>
+    <div class="card-body stack">
+      <dl class="account-details">
+        <div><dt>{{ msg('completion.role') }}</dt><dd>{{ msg('admin.title' if is_admin else 'completion.member') }}</dd></div>
+        {% if joined %}<div><dt>{{ msg('account.joined') }}</dt><dd><time dir="ltr" datetime="{{ joined.isoformat() }}">{{ joined.isoformat() }}</time></dd></div>{% endif %}
+        <div><dt>{{ msg('completion.last_login') }}</dt><dd>{% if last_login %}<bdi dir="ltr">{{ last_login }}</bdi>{% else %}{{ msg('completion.unrecorded') }}{% endif %}</dd></div>
+        {% if saved_count is not none %}<div><dt>{{ msg('completion.saved_total') }}</dt><dd>{{ saved_count }}</dd></div>{% endif %}
+      </dl>
+      <p class="account-history-count">{{ msg('history.total', count=history_count) }}</p>
+      <p>{{ msg('account.history_intro' if history_count else 'account.empty') }}</p>
+      <a href="{{ url_for('history') }}">{{ msg('account.history_link') }}</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+From: University Events Team <events@university.example>
+To: student@example.com
+Subject: Invitation to the Cybersecurity Workshop
+Date: Mon, 12 Oct 2026 08:00:00 +0000
+X-PhishGuard-Synthetic: yes
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hello Student,
+
+You are invited to attend our cybersecurity awareness workshop on Monday at 1=
+0:00 AM.
+Please reply to this message to confirm attendance.
+
+Best regards,
+University Events Team

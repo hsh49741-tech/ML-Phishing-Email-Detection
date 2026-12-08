@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="PhishGuard">
+  <defs>
+    <linearGradient id="pgShield" x1="6" y1="3" x2="26" y2="29" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4C8DFF"/>
+      <stop offset="1" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+  <path d="M16 2.6 4.6 6.9v8.3c0 7.1 4.8 12.3 11.4 14.2 6.6-1.9 11.4-7.1 11.4-14.2V6.9L16 2.6Z" fill="url(#pgShield)"/>
+  <rect x="9.4" y="11.6" width="13.2" height="9.2" rx="1.6" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>
+  <path d="m10 12.6 6 4.4 6-4.4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

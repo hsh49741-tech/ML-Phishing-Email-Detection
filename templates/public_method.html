@@ -1,0 +1,58 @@
+{% extends "public_base.html" %}
+{% from "_frontend_macros.html" import ui_icon %}
+{% from "_public_components.html" import page_hero, steps, next_action with context %}
+{% set title_key = 'public.method' %}
+{% block content %}
+{{ page_hero('public.method_heading','public.method_lead') }}
+<section class="section page-body"><div class="container stack-lg">
+  <section class="card" id="hybrid">
+    <div class="card-header"><h2 class="card-title">{{ ui_icon('scan-eye') }} {{ msg('public.engine') }}</h2></div>
+    <div class="card-body stack">
+      {{ steps() }}
+      <ul class="info-rows">
+        {% for icon, key in [('at-sign', 'sender'), ('link', 'links'), ('scan-text', 'content'), ('paperclip', 'metadata'), ('cpu', 'ml'), ('clipboard-list', 'findings')] %}
+        <li class="info-row">{{ ui_icon(icon) }}<div><strong>{{ msg('public.' ~ key) }}</strong><p>{{ msg('public.' ~ key ~ '_copy') }}</p></div></li>
+        {% endfor %}
+      </ul>
+      <p>{{ msg('reference.solar_boundary') }}</p>
+    </div>
+  </section>
+  <div class="card"><div class="card-header"><h2 class="card-title">{{ ui_icon('files') }} {{ msg('public.input_table') }}</h2></div>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th scope="col">{{ msg('public.input_kind') }}</th><th scope="col">{{ msg('public.input_capture') }}</th><th scope="col">{{ msg('public.input_access') }}</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">{{ msg('upload.manual') }}</th><td>{{ msg('public.manual_copy') }}</td><td>{{ msg('public.guest_and_account') }}</td></tr>
+        <tr><th scope="row"><bdi dir="ltr">.eml / .msg</bdi></th><td>{{ msg('public.metadata_copy') }}</td><td>{{ msg('public.account_only') }}</td></tr>
+        <tr><th scope="row">{{ msg('upload.screenshot') }}</th><td>{{ msg('public.ocr_copy') }}</td><td>{{ msg('public.account_only') }}</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="grid-2">
+    <section class="card"><div class="card-header"><h2 class="card-title">{{ msg('score.title') }}</h2></div>
+      <div class="card-body stack-sm"><p>{{ msg('public.score_copy') }}</p>
+      <dl class="kv">
+        {% for classification, range in [('legitimate','70–100'),('review','50–69'),('phishing','0–49')] %}
+        <dt>{{ msg('classification.' ~ classification) }}</dt><dd><bdi dir="ltr">{{ range }}</bdi></dd>
+        {% endfor %}
+      </dl><p>{{ msg('public.score_detail') }}</p>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th scope="col">{{ msg('reference.indicator') }}</th><th scope="col">{{ msg('reference.deduction') }}</th></tr></thead>
+        <tbody>
+          {% for key, points in [('model', '0?50'), ('format', '15'), ('domain', '10 + 10'), ('url_rules', '8 / 5 / 15 / 5 / 8'), ('phrase_rules', '4 ? n, ? 16')] %}
+          <tr><th scope="row">{{ msg('reference.rule_' ~ key) }}</th><td><bdi dir="ltr">{{ points }}</bdi></td></tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+      <p>{{ msg('reference.rounding') }}</p>
+      </div>
+    </section>
+    <section class="card"><div class="card-header"><h2 class="card-title">{{ msg('public.limitations') }}</h2></div>
+      <div class="card-body stack-sm"><p>{{ msg('public.limitations_copy') }}</p>
+      <h3>{{ msg('reference.technical') }}</h3><p>{{ msg('reference.tech_explain') }}</p>
+      <h3>{{ msg('reference.heuristic') }}</h3><p>{{ msg('reference.heur_explain') }}</p>
+      <p>{{ msg('public.assistant_copy') }}</p></div>
+    </section>
+  </div>
+  {{ next_action() }}
+</div></section>
+{% endblock %}

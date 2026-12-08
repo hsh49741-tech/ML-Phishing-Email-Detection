@@ -1,0 +1,28 @@
+{% from "_frontend_macros.html" import ui_icon %}
+{% set display_name = workspace_display_name %}
+<header class="topbar pg-workspace-topbar">
+    <button type="button" class="btn btn-ghost btn-icon mobile-menu-toggle" data-open-sidebar aria-controls="pgWorkspaceSidebar" aria-expanded="false" aria-label="{{ t('ux.navigation_menu') }}" data-i18n-aria-label="ux.navigation_menu">{{ ui_icon('menu', 'icon') }}</button>
+    <button type="button" class="btn btn-ghost btn-icon collapse-toggle" data-collapse-sidebar aria-controls="pgWorkspaceSidebar" aria-expanded="true" aria-label="{{ t('shell.collapse') }}">{{ ui_icon('panel-left', 'icon icon-dir') }}</button>
+    <nav class="breadcrumbs" aria-label="{{ t('shell.breadcrumb') }}" data-i18n-aria-label="shell.breadcrumb">
+        <a href="{{ url_for('user_dashboard.view') }}">{{ msg('shell.workspace') }}</a>
+        {{ ui_icon('chevron-right', 'icon icon-dir') }}
+        <span aria-current="page">{{ msg(pg_shell_title) }}</span>
+    </nav>
+    <div class="topbar-actions">
+        {% include "_appearance_tools.html" %}
+        <details class="pg-header-account">
+            <summary class="account-btn" aria-label="{{ t('workspace.nav_account') }}" data-i18n-aria-label="workspace.nav_account">
+                <span class="avatar" aria-hidden="true">{{ display_name[:2]|upper if display_name else 'PG' }}</span>
+                {% if display_name %}<bdi class="account-name truncate">{{ display_name }}</bdi>{% endif %}
+                {{ ui_icon('chevron-down', 'icon') }}
+            </summary>
+            <div class="pg-workspace-account-menu">
+                {% if display_name %}<bdi class="menu-header">{{ display_name }}</bdi>{% endif %}
+                <a class="menu-item" href="{{ url_for('account.profile') }}">{{ ui_icon('user', 'icon') }} {{ msg('account.title') }}</a>
+                <a class="menu-item" href="{{ url_for('account.settings') }}">{{ ui_icon('settings', 'icon') }} {{ msg('settings.title') }}</a>
+                <a class="menu-item" href="{{ url_for('public_site.landing') }}">{{ ui_icon('shield-check', 'icon') }} {{ msg('shell.public_home') }}</a>
+                <form class="pg-header-logout" method="POST" action="{{ url_for('logout') }}"><button type="submit" class="menu-item">{{ ui_icon('log-out', 'icon icon-dir') }} {{ msg('shell.sign_out') }}</button></form>
+            </div>
+        </details>
+    </div>
+</header>

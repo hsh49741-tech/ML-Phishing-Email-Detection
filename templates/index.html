@@ -1,0 +1,2706 @@
+<!DOCTYPE html>
+<html lang="{{ language() }}" dir="{{ 'rtl' if language() == 'ar' else 'ltr' }}" data-motion="{{ motion() }}">
+<head>
+{% include "_theme_head.html" %}
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhishGuard | {{ t('workspace.title') }}</title>
+{% include "_localization.html" %}
+<meta name="pg-analysis-csrf" content="{{ analysis_csrf_token() }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/email_input.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace_navigation.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/report.css') }}">
+<script src="{{ url_for('static', filename='js/email_input.js') }}" defer></script>
+{% if saved_reports_enabled %}<link rel="stylesheet" href="{{ url_for('static', filename='css/saved_reports.css') }}">{% endif %}
+<script src="{{ url_for('static', filename='js/report_views.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/workspace_navigation.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/report_reveal.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/report_print.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/report_presentation.js') }}"></script>
+<style>
+:root{color-scheme:dark;--bg:#080e1d;--panel:#111c32;--line:#273652;--ink:#f1f6ff;--muted:#94a8c8;--blue:#5d94ff;--cyan:#46d6ed}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#172d55 0%,transparent 38%),var(--bg);color:var(--ink);font-family:Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}button{cursor:pointer}.layout{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}.sidebar{background:#0b1427;border-right:1px solid var(--line);padding:28px 18px;display:flex;flex-direction:column;gap:30px}.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:850;letter-spacing:.3px;padding:8px}.brand-mark{width:39px;height:39px;display:grid;place-items:center;background:linear-gradient(135deg,#3868f5,#36c8e8);border-radius:12px;box-shadow:0 0 25px #2e78e54d}.nav{display:grid;gap:8px}.nav-label{font-size:10px;font-weight:800;color:#647c9f;letter-spacing:2px;margin:6px 13px 10px}.nav a,.nav button{display:flex;align-items:center;gap:11px;width:100%;border:1px solid transparent;background:transparent;color:var(--muted);padding:13px 14px;text-align:left;text-decoration:none;border-radius:12px;font-size:14px;font-weight:650}.nav a:hover,.nav button:hover,.nav a.active{background:#1b3155;color:white;border-color:#30518a}.nav a.active{box-shadow:inset 3px 0 0 #56a5ff}.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:18px}.main{padding:34px clamp(20px,4vw,64px) 70px;max-width:1500px;width:100%;margin:auto}.topline{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:30px}.crumb{color:var(--muted);font-size:13px}.crumb b{color:#f5f9ff}.status{display:flex;gap:8px;align-items:center;border:1px solid #235e56;background:#102e2c;color:#85e6c7;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:750}.status:before{content:"";width:7px;height:7px;background:#5de2b5;border-radius:50%;box-shadow:0 0 12px #5de2b5}.hero{padding:34px;border:1px solid #304a75;border-radius:23px;background:linear-gradient(110deg,#1b3563,#142443 60%,#11223d);position:relative;overflow:hidden;margin-bottom:25px}.hero:after{content:"◈";position:absolute;right:8%;top:-90px;font-size:310px;color:#508ef312;pointer-events:none}.eyebrow{font-size:11px;letter-spacing:2.5px;font-weight:850;color:#77dce8}.hero h1{font-size:clamp(29px,3vw,45px);margin:12px 0;letter-spacing:-1px}.hero p{color:#b7c9e5;line-height:1.7;max-width:610px;margin:0}.chips{display:flex;gap:9px;flex-wrap:wrap;margin-top:25px}.chip{border:1px solid #45618b;background:#1c3559;border-radius:100px;padding:8px 12px;font-size:11px;color:#c4d9f5}.columns{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.85fr);gap:22px}.panel{background:linear-gradient(145deg,#131f36,#101a2e);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 14px 35px #0002}.panel h2{font-size:19px;margin:0 0 8px}.sub{color:var(--muted);font-size:13px;line-height:1.65;margin:0 0 25px}.form-group{margin-bottom:19px}label{display:block;font-size:13px;font-weight:750;margin-bottom:9px;color:#d7e6ff}input,textarea{background:#0c1629;color:#f0f6ff;border:1px solid #32415d;border-radius:11px;padding:14px;width:100%;outline:none}input:focus,textarea:focus{border-color:#64a0ff;box-shadow:0 0 0 3px #4175d529}input::placeholder,textarea::placeholder{color:#7184a4}textarea{min-height:190px;resize:vertical;line-height:1.6}.primary{border:0;border-radius:11px;background:linear-gradient(100deg,#3974f4,#428de9);color:white;padding:15px 20px;width:100%;font-weight:800;box-shadow:0 8px 23px #316bdf35}.primary:hover{filter:brightness(1.12)}.mini-head{display:flex;gap:11px;align-items:center;margin-bottom:19px}.mini-icon{background:#1d3354;border:1px solid #36547f;padding:12px;border-radius:13px;font-size:23px}.feature{padding:16px 0;border-top:1px solid var(--line);display:flex;gap:12px}.feature strong{font-size:13px}.feature p{font-size:12px;line-height:1.6;color:var(--muted);margin:5px 0 0}.feature-icon{font-size:20px}.info-note{margin-top:18px;border:1px solid #385078;background:#162640;border-radius:12px;padding:15px;color:#a8c0e2;font-size:12px;line-height:1.7}.results{margin-top:24px;scroll-margin-top:25px}.results-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:16px}.results-head h2{margin:0;font-size:23px}.result-layout{display:grid;grid-template-columns:300px 1fr;gap:20px}.score-panel{text-align:center}.score-ring{--score:0%;width:190px;height:190px;border-radius:50%;background:conic-gradient(#46d6ed var(--score),#283d5b 0);margin:22px auto;display:grid;place-items:center;position:relative;transition:background .4s}.score-ring:before{content:"";position:absolute;inset:13px;border-radius:50%;background:#111c32}.score-center{position:relative;z-index:1}.score-center b{display:block;font-size:35px}.score-center span{font-size:12px;color:var(--muted)}.result-box{border:1px solid #2a3d5b;background:#101c32;padding:16px;border-radius:13px;margin-bottom:12px;overflow-wrap:anywhere;font-size:13px;line-height:1.8}.result-box p{margin:0}.result-box h3{margin:0 0 10px}.safe{color:#66e2b1;font-weight:800}.warning{color:#ff8f99;font-weight:800}.score{font-size:22px;font-weight:800;text-align:center}.risk-card{padding:16px;border-radius:12px;text-align:center;margin-top:12px}.risk-card h3{margin:0 0 9px}.risk-level{font-size:22px;font-weight:850}.risk-card p{margin:8px 0}.low-risk{background:#12392f;color:#7de9b9}.medium-risk{background:#473519;color:#ffd18a}.high-risk{background:#4b232c;color:#ffadb7}.chat-button{position:fixed;right:25px;bottom:25px;width:64px;height:64px;border-radius:19px;border:1px solid #6cbbff;background:linear-gradient(135deg,#3269e7,#19a9d1);font-size:28px;color:white;box-shadow:0 15px 45px #1a75dd6e;z-index:1000}.ai-chat-messages{flex:1;overflow-y:auto;padding:15px;font-size:13px;line-height:1.6}.ai-message{padding:12px;border-radius:12px;margin-bottom:10px;white-space:pre-wrap;overflow-wrap:anywhere}.ai-user{background:#244a83}.ai-bot{background:#22314a}.ai-quick-questions{padding:9px 12px;border-top:1px solid var(--line)}.ai-quick-questions button{width:auto;border:1px solid #365a8d;background:#1c3559;color:#c9e3ff;border-radius:20px;padding:9px 12px;font-size:12px}.ai-chat-input-area{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}#aiChatInput{min-width:0;flex:1}#aiSendButton{width:auto;border:0;border-radius:9px;background:#3a7cf4;color:white;padding:0 15px;font-weight:750}@media(max-width:1050px){.columns{grid-template-columns:1fr}.result-layout{grid-template-columns:1fr}}@media(max-width:740px){.layout{display:block}.sidebar{padding:13px;gap:10px}.brand{font-size:17px}.nav{display:flex;overflow-x:auto}.nav-label,.sidebar-bottom{display:none}.nav a{white-space:nowrap;padding:10px}.main{padding:22px 15px 80px}.hero{padding:24px}.panel{padding:20px}.topline{margin-bottom:17px}}
+
+/* ===== PhishGuard Navigation Improvements ===== */
+
+/* Desktop: Keep sidebar visible while scrolling */
+@media (min-width: 741px) {
+    .layout {
+        align-items: start;
+    }
+
+    .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: #36547f #0b1427;
+        z-index: 100;
+    }
+
+    .sidebar::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+        background: #36547f;
+        border-radius: 10px;
+    }
+
+    .nav a,
+    .nav button {
+        transition: background 0.2s ease,
+                    color 0.2s ease,
+                    transform 0.2s ease;
+    }
+
+    .nav a:hover,
+    .nav button:hover {
+        transform: translateX(3px);
+    }
+}
+
+/* Smooth navigation to sections */
+html {
+    scroll-behavior: smooth;
+}
+
+#results {
+    scroll-margin-top: 25px;
+}
+
+/* Mobile: Keep navigation accessible */
+@media (max-width: 740px) {
+    .sidebar {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: #0b1427;
+        border-bottom: 1px solid #273652;
+    }
+
+    .nav {
+        overflow-x: auto;
+        scrollbar-width: thin;
+    }
+
+    #results {
+        scroll-margin-top: 120px;
+    }
+}
+
+/* Respect reduced-motion settings */
+
+
+/* Keep the workspace above its decorative background. */
+body > .layout {
+    position: relative;
+    z-index: 1;
+}
+
+/* Analysis feedback */
+.pg-analysis-envelope {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    width: 30px;
+    height: 20px;
+    border: 2px solid #91f3ff;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #103c59;
+    box-shadow: 0 0 14px #39d9ffb0;
+    pointer-events: none;
+}
+.pg-analysis-envelope::before {
+    content: "";
+    position: absolute;
+    top: -11px;
+    left: 4px;
+    width: 18px;
+    height: 18px;
+    border: solid #91f3ff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+#results:not(.pg-score-locked)[data-result-theme="green"] { --result-accent: #64e8b1; }
+#results:not(.pg-score-locked)[data-result-theme="amber"] { --result-accent: #f5c477; }
+#results:not(.pg-score-locked)[data-result-theme="red"] { --result-accent: #ff90a5; }
+#aiChatMessages > .ai-message.pg-ai-pending::after {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-inline-start: 9px;
+    border-radius: 50%;
+    background: #cca2ff;
+    box-shadow: 0 0 9px #bd80ff;
+    vertical-align: .08em;
+}
+:where(html[data-motion-active="full"]) #aiChatMessages > .ai-message.pg-ai-pending::after {
+    animation: pg-ai-thinking 1.6s ease-in-out infinite;
+}
+@keyframes pg-ai-thinking {
+    50% { opacity: .4; }
+}
+:where(html[data-motion-active="reduced"]) .pg-analysis-envelope { display: none; }
+
+
+/* Cyber Buddy chat */
+.ai-chat-box {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0 15px 20px;
+    background: #121f36;
+    border: 1px solid #396689;
+    border-radius: 19px;
+    box-shadow: 0 16px 42px #0005;
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
+.ai-chat-box[hidden] { display: none; }
+.ai-chat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: linear-gradient(120deg, #1a3659, #14233c);
+}
+.ai-chat-header h2 { margin: 0; font-size: 17px; }
+.cyber-buddy-avatar {
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
+}
+.cyber-buddy-eyes {
+    fill: #baffff;
+    filter: drop-shadow(0 0 3px #5bebff);
+}
+.cyber-buddy-close {
+    flex: 0 0 44px;
+    min-height: 44px;
+    margin-inline-start: auto;
+    border: 1px solid #426482;
+    border-radius: 9px;
+    background: #142943;
+    color: #eefaff;
+    font-size: 22px;
+}
+#aiChatMessages {
+    min-height: 0;
+    max-height: 47vh;
+    overscroll-behavior: contain;
+}
+#aiChatBox :is(button, input, [tabindex]):focus-visible {
+    outline: 2px solid #a8f5ff;
+    outline-offset: -2px;
+}
+#aiChatInput { width: 0; }
+#aiSendButton { min-height: 44px; }
+:where(html[data-motion-active="full"]) #aiChatBox:not([hidden]) { animation: cyber-buddy-enter 200ms ease-out; }
+:where(html[data-motion-active="full"]) #aiChatBox:not([hidden]) .cyber-buddy-avatar {
+    animation: cyber-buddy-greet 500ms ease-out,
+        cyber-buddy-idle 5s ease-in-out 500ms infinite;
+}
+@keyframes cyber-buddy-enter {
+    from { opacity: 0; transform: translateY(6px); }
+}
+@keyframes cyber-buddy-greet {
+    0% { transform: scale(.85); }
+    64% { transform: scale(1.08) rotate(-6deg); }
+    100% { transform: none; }
+}
+@keyframes cyber-buddy-idle {
+    50% { transform: translateY(-2px); }
+}
+
+</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/frontend.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app_shell.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace_sidebar.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cyber_buddy.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/assessment_layout.css') }}">
+<script src="{{ url_for('static', filename='js/cyber_buddy.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/voice_preference.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/app_shell.js') }}" defer></script>
+</head>
+<body class="pg-workspace" data-title-key="workspace.title" data-title-prefix="PhishGuard | ">
+<article class="pg-print-sheet" id="pgPrintSheet" hidden></article>
+<a class="pg-skip-link" href="#pgWorkspace">{{ msg('workspace.skip') }}</a>
+<div class="pg-workspace-bg" aria-hidden="true"></div>
+{% set pg_admin_shell = false %}
+{% set pg_in_analyzer = true %}
+{% set pg_shell_title = 'public.analyzer' %}
+{% from "_workspace_shell.html" import workspace_shell with context %}
+{% call workspace_shell(pg_shell_title, pg_admin_shell, pg_in_analyzer) %}
+<div class="layout pg-app-shell">
+{% from "_frontend_macros.html" import ui_icon %}
+<main class="main" id="pgWorkspace" tabindex="-1">
+ <section class="pg-hero" aria-labelledby="pgWorkspaceTitle">
+   <div class="pg-hero-copy">
+     <h1 id="pgWorkspaceTitle">{{ msg('workspace.analyzer') }}</h1>
+     <p>{{ msg('workspace.hero_prompt') }}</p>
+     <p class="pg-oman-credit">{{ msg('hero.oman') }}</p>
+   </div>
+   <div class="pg-hero-actions">
+     <div class="pg-signature-scanner" aria-hidden="true">
+     <div class="pg-scanner-dial">
+       <span class="pg-scanner-ring"></span>
+       <span class="pg-scanner-sweep"></span>
+       <img class="pg-scanner-map" src="{{ url_for('static', filename='images/oman-outline.svg') }}" alt="" width="96" height="96">
+       <svg class="pg-scanner-mail" viewBox="0 0 100 74" aria-hidden="true" focusable="false">
+         <defs>
+           <linearGradient id="pgMailFace" x2="0" y2="1">
+             <stop stop-color="#268994"/><stop offset="1" stop-color="#103849"/>
+           </linearGradient>
+           <linearGradient id="pgMailFlap" x2=".9" y2="1">
+             <stop stop-color="#d9fff0"/><stop offset=".62" stop-color="#7ddedc"/><stop offset="1" stop-color="#429ab3"/>
+           </linearGradient>
+         </defs>
+         <rect x="9" y="16" width="80" height="49" rx="10" fill="#081d31" stroke="#218093" stroke-width="1.5"/>
+         <rect x="9" y="12" width="80" height="49" rx="10" fill="url(#pgMailFace)" stroke="#a2f6ee" stroke-width="1.5"/>
+         <path d="M13 55 35 36m51 19L64 36" fill="none" stroke="#7ddfdc" stroke-opacity=".55" stroke-width="1.5"/>
+         <path d="M12 18c2-4 5-6 8-6h58c4 0 7 2 9 6L54 43a8 8 0 0 1-10 0Z"
+               fill="url(#pgMailFlap)" stroke="#b5fbef" stroke-width="1.25" stroke-linejoin="round"/>
+         <path d="M80 42c5 4 10 5 15 6v8c0 7-5 13-15 16-10-3-15-9-15-16v-8c5-1 10-2 15-6Z"
+               fill="#102e3d" stroke="#a6ffe1" stroke-width="1.75" stroke-linejoin="round"/>
+         <path d="m74 57 4 4 8-8" fill="none" stroke="#b9ffde" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+       </svg>
+       </div>
+     </div>
+     <a class="btn" href="{{ url_for('bulk_analysis.page') }}">{{ ui_icon('file-spreadsheet') }} {{ msg('shell.analyze_multiple') }}</a>
+   </div>
+ </section>
+ <p id="pgReportUnavailable" class="pg-report-notice" role="status" hidden>{{ msg('report.unavailable') }}</p>
+ <div id="pgAnalyzer" class="pg-intake">
+ <p class="pg-analysis-path">{{ msg('ux.analyzer_steps') }}</p>
+ {% include "_email_methods.html" %}
+ <section class="panel pg-intake-panel" aria-labelledby="pgIntakeHeading">
+ <header class="pg-intake-head">
+   <h2 id="pgIntakeHeading">{{ ui_icon('mail') }} {{ msg('reference.analyze') }}</h2>
+   <p>{{ msg('shell.analyzer_notice') }}</p>
+   <button type="button" class="btn btn-sm" id="pgWorkshopExample" data-local-example>{{ msg('shell.load_example') }}</button>
+ </header>
+ {% include "_email_input.html" %}
+ <form id="pgAnalysisForm" onsubmit="event.preventDefault();analyzeEmail()">
+   <div class="pg-intake-identity">
+     <div class="form-group"><label for="sender">{{ msg('analyzer.sender') }}</label><input id="sender" dir="ltr" type="email" placeholder="security@example.com" autocomplete="off"></div>
+     <div class="form-group"><label for="subject">{{ msg('analyzer.subject') }}</label><input id="subject" dir="auto" type="text" placeholder="{{ t('analyzer.subject_hint') }}" data-i18n-placeholder="analyzer.subject_hint"></div>
+   </div>
+   <div class="form-group"><label for="body">{{ msg('analyzer.body') }}</label><textarea id="body" dir="auto" placeholder="{{ t('analyzer.body_hint') }}" data-i18n-placeholder="analyzer.body_hint" aria-describedby="pgBodyCount"></textarea><p class="pg-body-count" id="pgBodyCount" data-limit="{{ body_limit }}">{{ msg('shell.characters', count=0, limit=body_limit) }}</p></div>
+   <label class="pg-review-confirm" hidden>
+     <input type="checkbox" id="pgUploadConfirmed">
+     {{ msg('upload.review_confirm') }}
+   </label>
+   {% if saved_reports_enabled %}
+   <div class="pg-save-report-option">
+     <label for="pgSaveReport"><input type="checkbox" id="pgSaveReport" autocomplete="off" aria-describedby="pgSaveReportHelp pgSaveReportLimits"> {{ msg('saved.opt_in') }}</label>
+     <small id="pgSaveReportHelp">{{ msg('saved.consent') }}</small>
+     <small id="pgSaveReportLimits">{{ msg('ux.saved_limits') }}</small>
+   </div>
+   {% endif %}
+   <button type="submit" class="primary" data-i18n="analyzer.submit">{{ t('analyzer.submit') }}</button>
+ </form>
+ </section>
+ <aside class="pg-analyzer-guide" aria-labelledby="pgEngineHeading">
+   <h2 id="pgEngineHeading">{{ msg('shell.engine') }}</h2>
+   <dl class="pg-engine-list">
+     {% for icon, name, detail in [
+         ('at-sign','engine.sender','engine.sender_detail'), ('file-text','shell.available_headers','public.metadata_copy'),
+         ('scan-text','public.content','public.content_copy'), ('link','engine.links','workspace.methodology_links'),
+         ('cpu','engine.ml','engine.ml_detail'), ('gauge','reference.score_evidence','engine.reasons_detail')] %}
+     <div><dt>{{ ui_icon(icon) }} {{ msg(name) }}</dt><dd>{{ msg(detail) }}</dd></div>
+     {% endfor %}
+   </dl>
+   <p>{{ msg('engine.warning') }}</p>
+ </aside>
+ </div>
+ {% include "_analysis_views.html" %}
+ <div id="pgAssessmentCompanion">
+<!-- PhishGuard assessment robot -->
+<button type="button" id="phishguard3D" hidden aria-label="{{ t('robot.show') }}" data-i18n-aria-label="robot.show"
+        aria-controls="robotSpeech" onclick="showAssessmentRobotMessage()">
+    <svg class="pg-assessment-robot" viewBox="0 0 252 242" aria-hidden="true" focusable="false">
+        <defs>
+            <linearGradient id="pgRobotHelmet" x2=".82" y2="1">
+                <stop stop-color="#c6efff"/><stop offset=".24" stop-color="#669ee9"/>
+                <stop offset=".64" stop-color="#2856a1"/><stop offset="1" stop-color="#101e4c"/>
+            </linearGradient>
+            <linearGradient id="pgRobotArmor" x2=".8" y2="1">
+                <stop stop-color="#7cbbff"/><stop offset=".44" stop-color="#315f9c"/>
+                <stop offset="1" stop-color="#111f48"/>
+            </linearGradient>
+            <radialGradient id="pgRobotVisor" cx=".34" cy=".25" r=".85">
+                <stop stop-color="#204a70"/><stop offset=".62" stop-color="#091c35"/>
+                <stop offset="1" stop-color="#050d20"/>
+            </radialGradient>
+            <linearGradient id="pgRobotMetal" x2="1" y2="1">
+                <stop stop-color="#9acaff"/><stop offset=".5" stop-color="#3d6497"/>
+                <stop offset="1" stop-color="#18274c"/>
+            </linearGradient>
+        </defs>
+        <g class="pg-robot-body" stroke-linejoin="round">
+            <path d="M96 152Q116 134 137 144L178 143Q210 138 230 166L252 217V242H81L74 200Z"
+                fill="url(#pgRobotArmor)" stroke="#73c9f9" stroke-width="2"/>
+            <path d="M104 160Q140 183 210 160L221 213Q167 245 103 230Z"
+                fill="#152c56" stroke="#5295c4" stroke-width="2"/>
+            <path d="M128 178L194 174 201 200 187 216 139 217 122 203Z"
+                fill="#0b1c34" stroke="#63a5d1" stroke-width="2"/>
+            <path d="M140 193H151L157 185 164 202 171 193H185"
+                fill="none" stroke="#a0ffdb" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M121 221Q159 234 199 219" fill="none" stroke="#73c9f9" stroke-opacity=".45"/>
+            <g stroke="#659ccc" stroke-width="2">
+                <circle cx="214" cy="157" r="24" fill="url(#pgRobotArmor)"/>
+                <path d="M222 164Q247 175 245 194L237 211 216 204 223 186 210 180Z" fill="url(#pgRobotMetal)"/>
+                <circle cx="228" cy="199" r="10" fill="#1a355e"/>
+                <path d="M215 204Q226 197 237 204L240 214Q237 226 227 227L216 220 210 219Q204 216 207 211Z"
+                    fill="url(#pgRobotArmor)"/>
+                <path d="M221 207l5 12m1-14 6 12" fill="none" stroke="#a5dbff" stroke-opacity=".65"/>
+            </g>
+            <circle cx="93" cy="158" r="23" fill="url(#pgRobotArmor)" stroke="#7ce4ff" stroke-width="2"/>
+            <g class="pg-robot-wave-arm" stroke="#74b6e4" stroke-width="2">
+                <path d="M91 151Q79 145 67 151L52 163 59 181Q80 176 96 168Z" fill="url(#pgRobotArmor)"/>
+                <circle cx="56" cy="170" r="12" fill="#1b3a66"/>
+                <path d="M64 163L42 132 26 142 45 178Q52 186 64 175Z" fill="url(#pgRobotMetal)"/>
+                <path d="M25 146Q14 139 17 130L19 123 14 110Q12 104 17 102 21 101 24 107L28 116 26 103Q25 97 30 96 35 96 36 102L39 113 40 105Q41 100 46 102 49 104 48 110L47 125Q47 136 39 142Z"
+                    fill="url(#pgRobotArmor)"/>
+                <path d="M22 130Q29 124 36 130" fill="none" stroke="#b3e6ff" stroke-opacity=".7"/>
+            </g>
+            <path d="M145 36L143 16" stroke="#8cccfa" stroke-width="5" stroke-linecap="round"/>
+            <circle class="pg-robot-beacon" cx="143" cy="13" r="6" fill="#b8fff0"/>
+            <rect x="69" y="70" width="155" height="40" rx="17" fill="#214778" stroke="#73bced" stroke-width="2"/>
+            <ellipse cx="146" cy="91" rx="68" ry="56" fill="url(#pgRobotHelmet)" stroke="#9beeff" stroke-width="2"/>
+            <path d="M90 78Q99 48 131 42" fill="none" stroke="#dbf7ff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+            <ellipse cx="143" cy="96" rx="53" ry="39" fill="url(#pgRobotVisor)" stroke="#6badd7" stroke-width="2"/>
+            <path d="M110 82Q139 61 177 78" fill="none" stroke="#c3edff" stroke-width="2" stroke-linecap="round" opacity=".22"/>
+            <g class="pg-robot-mint-eyes" fill="#a0ffdb">
+                <ellipse cx="124" cy="93" rx="6" ry="10"/>
+                <ellipse cx="162" cy="93" rx="6" ry="10"/>
+            </g>
+            <path class="pg-robot-smile" d="M135 112q8 8 16 0" fill="none" stroke="#a0ffdb" stroke-width="3" stroke-linecap="round"/>
+        </g>
+    </svg>
+</button>
+ <div class="robot-speech" id="robotSpeech" role="status">
+    <button
+    type="button"
+    class="robot-close"
+    onclick="document.getElementById('robotSpeech').classList.remove('robot-visible')"
+    aria-label="{{ t('robot.close') }}" data-i18n-aria-label="robot.close">
+    ×
+</button>
+    <strong id="robotSpeechTitle">{{ msg('robot.title') }}</strong>
+    <p id="robotSpeechText">
+        {{ msg('robot.text') }}
+    </p>
+    <button type="button" onclick="robotExplain(this)">
+        ✨ {{ msg('robot.explain') }}
+    </button>
+
+<button type="button" id="robotVoiceButton"
+        onclick="robotSpeak()">
+    🔊 {{ msg('robot.hear') }}
+</button>
+
+<button type="button" onclick="robotStopSpeaking()">
+    🔇 {{ msg('robot.stop') }}
+</button>
+
+</div>
+</div>
+</main>
+</div>
+{% endcall %}
+<dialog id="pgSolarAssessment" aria-labelledby="pgSolarTitle" aria-describedby="pgSolarCategory">
+    {% include "_language_switch.html" %}
+    <h2 id="pgSolarTitle">{{ msg('solar.heading') }}</h2>
+    <div class="pg-solar-art" aria-hidden="true">
+        <div class="pg-solar-rays"></div>
+        <div class="pg-solar-particles"></div>
+        <div id="pgSolarRobot"></div>
+    </div>
+    <p id="pgSolarCategory"></p>
+    <button type="button" class="pg-small-button" id="pgSolarSkip" autofocus>{{ msg('solar.skip') }}</button>
+</dialog>
+{% include "_cyber_buddy.html" %}
+
+<!-- PhishGuard Cute Robot -->
+<style>
+.robot-widget {
+    position: fixed;
+    right: 105px;
+    bottom: 25px;
+    z-index: 999;
+    width: 115px;
+    height: 130px;
+    display: grid;
+    place-items: center;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.robot-head {
+    width: 100px;
+    height: 88px;
+    position: relative;
+    border-radius: 38% 38% 45% 45%;
+    background: linear-gradient(145deg, #a7e9ff, #417be9 65%, #243c99);
+    border: 3px solid #a1edff;
+    box-shadow:
+        inset -10px -10px 20px #152c7d,
+        0 12px 35px #267aff70;
+    animation: robotFloat 3s ease-in-out infinite;
+}
+
+.robot-face {
+    position: absolute;
+    inset: 19px 10px 13px;
+    border-radius: 28px;
+    background: #081b39;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+}
+
+.robot-eye {
+    width: 13px;
+    height: 19px;
+    background: #67f5ff;
+    border-radius: 50%;
+    box-shadow: 0 0 15px #47eaff;
+    animation: robotBlink 5s infinite;
+}
+
+.robot-mouth {
+    position: absolute;
+    bottom: 9px;
+    width: 22px;
+    height: 8px;
+    border-bottom: 3px solid #67f5ff;
+    border-radius: 50%;
+}
+
+.robot-antenna {
+    position: absolute;
+    width: 5px;
+    height: 17px;
+    background: #9beaff;
+    top: -19px;
+    left: 45px;
+}
+
+.robot-antenna::before {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #5ef2ff;
+    top: -7px;
+    left: -4px;
+    box-shadow: 0 0 15px #5ef2ff;
+}
+
+@keyframes robotFloat {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-10px) rotate(3deg); }
+}
+
+@keyframes robotBlink {
+    0%, 43%, 47%, 100% { transform: scaleY(1); }
+    45% { transform: scaleY(0.1); }
+}
+
+@media (max-width: 600px) {
+    .robot-widget {
+        right: 92px;
+        bottom: 16px;
+        transform: scale(.75);
+        transform-origin: bottom right;
+    }
+}
+
+:where(html[data-motion-active="reduced"]) .robot-head, :where(html[data-motion-active="reduced"]) .robot-eye {
+    animation: none;
+}
+</style>
+
+<style>
+/* Hide the robot until analysis finishes */
+.robot-widget {
+    display: none;
+}
+
+.robot-widget.robot-visible {
+    display: grid;
+}
+
+.robot-speech {
+    position: fixed;
+    right: 185px;
+    bottom: 75px;
+    z-index: 1001;
+    width: 255px;
+    max-width: calc(100vw - 35px);
+    display: none;
+    padding: 17px;
+    background: #172a49;
+    border: 1px solid #5d94ff;
+    border-radius: 18px;
+    color: #f1f6ff;
+    box-shadow: 0 12px 35px #0008;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.robot-speech.robot-visible {
+    display: block;
+}
+
+.robot-speech button {
+    margin-top: 12px;
+    width: 100%;
+    padding: 11px;
+    border: 0;
+    border-radius: 10px;
+    background: #3974f4;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .robot-speech {
+        right: 15px;
+        bottom: 145px;
+    }
+}
+/* Compact robot speech box */
+.robot-speech {
+    width: 260px;
+    right: 185px;
+    bottom: 90px;
+    padding: 14px;
+    font-size: 12px;
+    max-height: 75vh;
+    overflow-y: auto;
+}
+
+.robot-speech button {
+    padding: 9px;
+    margin-top: 8px;
+    font-size: 12px;
+}
+
+.robot-close {
+    position: absolute;
+    top: 5px;
+    right: 7px;
+    width: 26px !important;
+    height: 26px;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+    background: #30496d !important;
+    color: white;
+    font-size: 18px !important;
+}
+
+.robot-speech > strong {
+    display: block;
+    padding-right: 26px;
+}
+
+@media (max-width: 600px) {
+    .robot-speech {
+        right: 12px;
+        bottom: 180px;
+        width: min(260px, calc(100vw - 24px));
+    }
+}
+</style>
+<style>
+.robot-head.robot-talking .robot-mouth {
+    animation: robotTalking 0.25s ease-in-out infinite alternate;
+}
+
+@keyframes robotTalking {
+    from {
+        height: 5px;
+        width: 16px;
+    }
+    to {
+        height: 15px;
+        width: 22px;
+    }
+}
+
+/* Robot reacts to the analysis result */
+.robot-head.robot-alert {
+    border-color: #ff899b;
+    box-shadow:
+        inset -10px -10px 20px #542042,
+        0 0 30px rgba(255, 89, 119, 0.65);
+}
+
+.robot-alert .robot-eye {
+    background: #ff8da0;
+    box-shadow: 0 0 15px #ff5c7c;
+}
+
+.robot-head.robot-safe {
+    border-color: #74f2c3;
+    box-shadow:
+        inset -10px -10px 20px #174d56,
+        0 0 30px rgba(65, 230, 169, 0.55);
+}
+
+.robot-safe .robot-eye {
+    background: #78ffd0;
+    box-shadow: 0 0 15px #42e9ae;
+}
+</style>
+
+<div class="robot-widget" aria-label="{{ t('robot.mascot') }}" data-i18n-aria-label="robot.mascot">
+    <div class="robot-head">
+        <div class="robot-antenna"></div>
+        <div class="robot-face">
+            <div class="robot-eye"></div>
+            <div class="robot-eye"></div>
+            <div class="robot-mouth"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+let latestAnalysis = null;
+let latestAnalysisInput = null;
+const { t, msg, bind, unbind, attribute, term, termKey, finding } = pgLocale;
+const ANALYZE_TIMEOUT_MS = 60_000;
+const ENABLE_SOLAR_RISK_SCENE = true;
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[c]);
+}
+
+async function analyzeEmail() {
+
+    const sender = document.getElementById("sender").value;
+    const subject = document.getElementById("subject").value;
+    const body = document.getElementById("body").value;
+
+    if (!sender || !body) {
+        alert(t("analyzer.required"));
+        return;
+    }
+    window.pgReportReveal?.lock();
+
+    let timedOut = false;
+    let requestErrorKey = null;
+    try {
+        const controller = new AbortController();
+        let timeoutId;
+        const deadline = new Promise((_, reject) => {
+            timeoutId = setTimeout(() => {
+                timedOut = true;
+                reject(new Error("Analysis request timed out."));
+                controller.abort();
+            }, ANALYZE_TIMEOUT_MS);
+        });
+
+        let data;
+        try {
+            const fields = { sender, subject, body, ...window.pgEmailInput?.reviewFields() };
+            const saveReport = document.getElementById("pgSaveReport");
+            if (saveReport?.checked) {
+                fields.save_report = true;
+                saveReport.checked = false;
+            }
+            console.debug("[PhishGuard Analyze] Request started.");
+            const request = fetch("/analyze", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-Token": document.querySelector('meta[name="pg-analysis-csrf"]').content
+                },
+                body: JSON.stringify(fields),
+                signal: controller.signal
+            }).then(async response => {
+                if (controller.signal.aborted) return;
+                console.debug("[PhishGuard Analyze] Response received.", response.status);
+                if (!response.ok) {
+                    const error = await response.json().catch(() => null);
+                    if (["upload.csrf", "upload.review_required", "api.input_long"].includes(error?.error_key)) {
+                        requestErrorKey = error.error_key;
+                    }
+                    throw new Error("Analysis request failed.");
+                }
+                return response.json();
+            });
+            // Late responses can only settle this race. Rendering happens after it wins.
+            data = await Promise.race([request, deadline]);
+        } finally {
+            clearTimeout(timeoutId);
+        }
+
+        if (!data?.trust_score) {
+            throw new Error("Analysis response was unavailable.");
+        }
+        const technical = value => '<bdi dir="ltr" class="pg-technical">' + escapeHtml(value) + '</bdi>';
+        const diagnosticChip = (safeValue, caution = false) =>
+            '<span class="pg-diagnostic-chip"' +
+            (caution ? ' data-tone="caution"' : '') + '>' + safeValue + '</span>';
+        const diagnosticRow = (label, safeValue) =>
+            '<div><dt>' + msg(label) + '</dt><dd>' + safeValue + '</dd></div>';
+        const diagnosticGrid = (...rows) =>
+            '<dl class="pg-diagnostic-grid">' + rows.join("") + '</dl>';
+        const yesNo = (value, cautionValue) =>
+            value === true ? diagnosticChip(msg("result.yes"), cautionValue === true) :
+            value === false ? diagnosticChip(msg("result.no"), cautionValue === false) :
+            diagnosticChip(msg("result.unchecked"));
+
+        document.getElementById("emailResult").innerHTML = data.email_valid === true
+            ? diagnosticChip(msg("report.syntax_pass"))
+            : data.email_valid === false ? diagnosticChip(msg("report.syntax_failed"), true)
+            : diagnosticChip(msg("result.unchecked"));
+
+        const domain = data.domain;
+        const keyword = /^Potentially suspicious domain keyword: (\w+)$/.exec(domain.message);
+        const lookup = pgReportPresentation.domainStatus(domain);
+        document.getElementById("domainResult").innerHTML =
+            "<p class='pg-domain-name'>" + technical(domain.domain) + "</p>" +
+            '<p class="pg-dns-status" data-tone="' + lookup.tone + '">' + msg(lookup.primary) + "</p>" +
+            (lookup.reserved ? '<p class="pg-example-note">' + msg("report.example_dns") + "</p>" : "") +
+            '<details class="pg-report-disclosure pg-dns-details"><summary>' + msg("report.lookup_details") + "</summary>" +
+            diagnosticGrid(
+                diagnosticRow("report.dns_record", msg(lookup.dns)),
+                diagnosticRow("report.mx_record", msg(lookup.mx)),
+                diagnosticRow("result.mail_servers", domain.mail_servers.length
+                    ? domain.mail_servers.map(technical).join(", ")
+                    : msg(lookup.mail))
+            ) + "</details>" +
+            "<p class='pg-domain-heuristic'><strong>" + msg("report.heuristic") + "</strong> " +
+            (keyword ? msg("diagnostic.keyword", { word: "\u2066" + keyword[1] + "\u2069" })
+                : term("domain", domain.message)) + "</p>";
+
+        document.getElementById("contentResult").innerHTML =
+            "<p>" + msg("result.phrases") + " " + diagnosticChip(
+                technical(data.content.number_of_suspicious_phrases),
+                data.content.number_of_suspicious_phrases > 0
+            ) + "</p>" + (data.content.suspicious_phrases_found.length
+                ? '<ul class="pg-matched-phrases">' +
+                  data.content.suspicious_phrases_found.map(phrase => "<li>" + technical(phrase) + "</li>").join("") +
+                  "</ul>"
+                : "<p>" + msg("result.no_phrases") + "</p>");
+
+        document.getElementById("urlResult").innerHTML = data.urls.length
+            ? "<p>" + msg("result.url_count") + " " + diagnosticChip(technical(data.urls.length)) + "</p>" +
+                data.urls.map(url =>
+                    '<details class="pg-diagnostic-url pg-report-disclosure"><summary>' + technical(url.url) + "</summary>" +
+                    (!lookup.reserved && pgReportPresentation.reservedExample(url.domain)
+                        ? '<p class="pg-example-note">' + msg("report.example_url") + "</p>" : "") +
+                    '<p class="pg-url-field-label">' + msg("report.url_observations") + "</p>" +
+                    diagnosticGrid(
+                        diagnosticRow("report.https_scheme", yesNo(url.uses_https)),
+                        diagnosticRow("result.ip", yesNo(url.has_ip_address, true)),
+                        diagnosticRow("result.url_domain", technical(url.domain)),
+                        diagnosticRow("result.special_characters", technical(url.special_characters))
+                    ) +
+                    '<p class="pg-url-field-label">' + msg("report.heuristic_indicators") + "</p>" +
+                    diagnosticGrid(
+                        diagnosticRow("result.url_word", yesNo(url.suspicious_word, true)),
+                        diagnosticRow("result.mismatch", url.domain_matches_sender == null
+                            ? diagnosticChip(msg("result.unchecked")) : yesNo(url.domain_mismatch, true))
+                    ) + "</details>"
+                ).join("")
+            : "<p>" + msg("result.no_urls") + "</p>";
+
+        const trustScore = Number(data.trust_score.trust_score);
+        document.getElementById("scoreResult").innerHTML =
+            "<strong>" + term("classification", data.trust_score.classification) + "</strong>";
+
+        const tier = trustScore >= 70 ? "low" : trustScore >= 50 ? "medium" : "high";
+        document.getElementById("riskResult").innerHTML =
+            "<div class='risk-card " + tier + "-risk'>" +
+            "<div class='risk-level'>" + msg("result." + tier) + "</div>" +
+            "<p>" + msg("result." + tier + "_detail") + "</p></div>";
+
+        const resultThemes = new Map([
+            ["Likely Legitimate", "green"],
+            ["Suspicious - Review Required", "amber"],
+            ["Potential Phishing", "red"]
+        ]);
+        const dashboard = document.getElementById("results");
+        dashboard.dataset.resultTheme = resultThemes.get(data.trust_score.classification) || "neutral";
+        const reasons = data.trust_score.reasons || [];
+        const reasonList = items => "<ul class='pg-detection-reasons'>" +
+            items.map(reason => "<li>" + finding(reason) + "</li>").join("") + "</ul>";
+        document.getElementById("reasonsResult").innerHTML =
+            reasonList(reasons.slice(0, 3)) +
+            (reasons.length > 3 ? '<details class="pg-report-disclosure"><summary>' +
+                msg("report.more_findings") + "</summary>" + reasonList(reasons.slice(3)) + "</details>" : "");
+        document.getElementById("pgReportSender").textContent = sender;
+        const reportSubject = document.getElementById("pgReportSubject");
+        if (subject.trim()) unbind(reportSubject, subject);
+        else bind(reportSubject, "report.no_subject");
+        document.getElementById("pgEvidencePhraseCount").textContent = data.content.number_of_suspicious_phrases;
+        document.getElementById("pgEvidenceUrlCount").textContent = data.urls.length;
+        latestAnalysisInput = { sender, subject, body };
+        latestAnalysis = data;
+    } catch {
+        console.debug(timedOut
+            ? "[PhishGuard Analyze] Request timed out."
+            : "[PhishGuard Analyze] Analysis failed.");
+        alert(timedOut
+            ? t("analyzer.timeout")
+            : t(requestErrorKey || "analyzer.failure"));
+    }
+}
+
+function presentAnalysisReport() {
+  const results = document.getElementById("results");
+  const saveStatus = document.getElementById("pgSaveReportStatus");
+  if (saveStatus) {
+    const result = latestAnalysis?.saved_report;
+    saveStatus.replaceChildren();
+    saveStatus.hidden = !result;
+    if (result) {
+      const saved = result.status === "saved" && /^\/history\/reports\/[A-Za-z0-9_-]{22}$/.test(result.url);
+      const message = document.createElement("span");
+      bind(message, saved ? "saved.saved" : result.status === "limit" ? "saved.limit" : "saved.save_failed");
+      saveStatus.append(message);
+      if (saved) {
+        const link = document.createElement("a");
+        link.href = result.url;
+        bind(link, "saved.open");
+        saveStatus.append(" ", link);
+      }
+    }
+  }
+  results.style.display = "block";
+  window.pgReportViews?.present();
+  showRobotAfterAnalysis();
+  window.showPhishGuard3D?.();
+  const heading = results.querySelector(".results-head h2");
+  if (ENABLE_SOLAR_RISK_SCENE) heading.focus();
+  if (!pgMotion.reduced()) {
+      results.querySelector(".pg-result-shield").animate?.(
+          [{ opacity: .45, transform: "translateY(3px)" }, { opacity: 1, transform: "translateY(0)" }],
+          { duration: 320, easing: "ease-out" }
+      );
+  }
+}
+
+function showRobotAfterAnalysis() {
+    const speech = document.getElementById("robotSpeech");
+    if (!speech || !latestAnalysis) return;
+
+    speech.classList.add("robot-visible");
+}
+
+function robotExplain(opener) {
+    setAIChatOpen(true, opener);
+
+    document.getElementById("robotSpeech").classList.remove("robot-visible");
+
+    askWhyDangerous({
+        omitLockedAssessment: document.getElementById("results").classList.contains("pg-score-locked")
+    });
+}
+
+function robotStopSpeaking() {
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+    }
+
+    const robot = document.querySelector("#phishguard3D:not([hidden])") || document.querySelector(".robot-head");
+    if (robot) {
+        robot.classList.remove("robot-talking");
+    }
+}
+
+function robotSpeak() {
+    if (!pgVoice.enabled()) {
+        alert(t("completion.voice_off"));
+        return;
+    }
+    if (!("speechSynthesis" in window)) {
+        alert(t("robot.no_voice"));
+        return;
+    }
+
+    robotStopSpeaking();
+
+    const title = document.getElementById("robotSpeechTitle");
+    const message = document.getElementById("robotSpeechText");
+
+    const text = title.textContent + " " + message.textContent;
+
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = document.documentElement.lang === "ar" ? "ar" : "en-US";
+    speech.rate = 0.95;
+    speech.pitch = 1.15;
+
+    const robot = document.querySelector("#phishguard3D:not([hidden])") || document.querySelector(".robot-head");
+
+    speech.onstart = function() {
+        if (robot) robot.classList.add("robot-talking");
+    };
+
+    speech.onend = function() {
+        if (robot) robot.classList.remove("robot-talking");
+    };
+
+    speech.onerror = function() {
+        if (robot) robot.classList.remove("robot-talking");
+    };
+
+    window.speechSynthesis.speak(speech);
+}
+
+</script>
+<script>
+function showAssessmentRobotMessage() {
+    const arm = document.querySelector("#phishguard3D .pg-robot-wave-arm");
+    if (!pgMotion.reduced() && arm?.animate) {
+        arm.getAnimations().forEach(animation => animation.cancel());
+        arm.animate([
+            { transform: "rotate(0deg)" },
+            { transform: "rotate(12deg)" },
+            { transform: "rotate(-8deg)" },
+            { transform: "rotate(10deg)" },
+            { transform: "rotate(0deg)" }
+        ], { duration: 620, easing: "ease-in-out" });
+    }
+    const speech = document.getElementById("robotSpeech");
+    speech.classList.add("robot-visible");
+    speech.querySelector(".robot-close").focus();
+}
+
+window.showPhishGuard3D = function () {
+    const robot = document.getElementById("phishguard3D");
+    robot.hidden = false;
+    const fallback = document.querySelector(".robot-widget");
+    if (fallback) fallback.style.display = "none";
+};
+</script>
+
+<!-- ===== PHISHGUARD FINAL ENHANCEMENTS ===== -->
+
+<style>
+/* Scanning animation */
+#pgScanning {
+    display: none;
+    margin-top: 16px;
+    padding: 18px;
+    border: 1px solid #365a8d;
+    border-radius: 14px;
+    background: #102440;
+    text-align: center;
+    color: #cceaff;
+}
+
+.pg-scan-track {
+    height: 7px;
+    background: #243957;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 14px 0;
+}
+
+.pg-scan-bar {
+    width: 35%;
+    height: 100%;
+    background: linear-gradient(90deg, #3974f4, #46d6ed);
+    border-radius: 20px;
+    animation: pgScanMove 1.3s ease-in-out infinite alternate;
+}
+
+@keyframes pgScanMove {
+    from { transform: translateX(0); }
+    to { transform: translateX(185%); }
+}
+
+.pg-scan-label {
+    font-size: 13px;
+    color: #a9c7e9;
+}
+
+/* Animated Trust Score */
+#scoreRing {
+    --ring-color: #46d6ed;
+    background: conic-gradient(
+        var(--ring-color) var(--score),
+        #283d5b 0
+    );
+    transition: filter .3s ease;
+    box-shadow: 0 0 30px #46d6ed20;
+}
+
+/* Recommendations */
+#pgRecommendations {
+    display: none;
+    margin-top: 22px;
+}
+#pgRecommendationLocked { display: none; }
+#results.pg-score-locked #pgRecommendationLocked { display: block; }
+#results.pg-score-locked #pgRecommendationList { display: none; }
+#pgRecommendationList { display: grid; gap: 8px; }
+#pgRecommendationList .pg-mission {
+    min-width: 0;
+    border: 1px solid #425271;
+    border-radius: 11px;
+    background: linear-gradient(120deg, #192a45, #171f38);
+}
+#pgRecommendationList .pg-mission:hover { border-color: #8779bd; }
+#pgRecommendationList summary {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+    min-height: 48px;
+    padding: 8px 12px;
+    color: #e6f6ff;
+    font-weight: 750;
+    cursor: pointer;
+    list-style: none;
+}
+#pgRecommendationList summary::-webkit-details-marker { display: none; }
+#pgRecommendationList summary::after { content: "+"; color: #c2b2ff; }
+#pgRecommendationList details[open] summary::after { content: "−"; }
+#pgRecommendationList summary:focus-visible {
+    outline: 2px solid #a7eaff;
+    outline-offset: -2px;
+    border-radius: inherit;
+}
+#pgRecommendationList .pg-mission-icon {
+    display: grid;
+    place-items: center;
+    min-height: 30px;
+    border: 1px solid #5c639d;
+    border-radius: 7px;
+    background: #222d50;
+}
+#pgRecommendationList .pg-mission-body {
+    padding: 0 12px 12px;
+    color: #c8d9f2;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+#pgRecommendationList .pg-mission-body p { margin: 6px 0 0; }
+#pgRecommendationList .pg-recommendation { color: #e6f6ff; font-weight: 650; }
+:where(html[data-motion-active="reduced"]) .pg-scan-bar {
+    animation: none;
+}
+</style>
+
+<script>
+(function () {
+    "use strict";
+
+    // 1. Create scanning indicator
+    const analysisForm = document.querySelector(
+        'form[onsubmit*="analyzeEmail"]'
+    );
+
+    const scanningBox = document.createElement("div");
+    scanningBox.id = "pgScanning";
+    scanningBox.setAttribute("role", "status");
+
+    scanningBox.innerHTML = `
+        <strong>🛡️ ${msg("scan.legacy_heading")}</strong>
+        <div class="pg-scan-track">
+            <div class="pg-scan-bar"></div>
+        </div>
+        <div class="pg-scan-label">
+            ${msg("scan.legacy_status")}
+        </div>
+    `;
+
+    if (analysisForm) {
+        analysisForm.after(scanningBox);
+    }
+
+    const recommendations = document.getElementById("pgRecommendations");
+
+    // 3. Build recommendations from actual analysis
+    function showRecommendations(data) {
+        const score = Number(
+            data.trust_score?.trust_score ?? 0
+        );
+
+        const items = [];
+
+        if (score < 50) {
+            items.push("pause");
+            items.push("secrets");
+            items.push("official");
+            items.push("report");
+        } else if (score < 70) {
+            items.push("review");
+            items.push("request");
+            items.push("links");
+        } else {
+            items.push("alert");
+            items.push("attachments");
+            items.push("independent");
+        }
+
+        if (data.email_valid === false) {
+            items.push("address");
+        }
+
+        const urls = Array.isArray(data.urls)
+            ? data.urls
+            : [];
+
+        if (urls.some(url =>
+            url.has_ip_address ||
+            url.domain_mismatch ||
+            url.suspicious_word
+        )) {
+            items.push("suspicious_links");
+        }
+
+        const list = document.getElementById(
+            "pgRecommendationList"
+        );
+
+        list.replaceChildren();
+        const urlSignals = pgReportPresentation.linkSignals(urls);
+        const noObviousSignals = data.trust_score.reasons?.length === 1 &&
+            termKey("finding", data.trust_score.reasons[0]) === "finding.none";
+
+        const missionIcons = {
+            pause: "🚨", secrets: "🔒", official: "📧", report: "🚩",
+            review: "⚠️", request: "🔍", links: "🔗", alert: "✅",
+            attachments: "🔐", independent: "📧", address: "📨", suspicious_links: "🌐"
+        };
+
+        items.forEach((id, index) => {
+            const icon = missionIcons[id];
+            const copy = id === "official" || id === "independent" ? "verify" : id;
+            const mission = document.createElement("details");
+            mission.className = "pg-mission";
+            mission.open = index === 0;
+
+            const summary = document.createElement("summary");
+            const mark = document.createElement("span");
+            mark.className = "pg-mission-icon";
+            mark.setAttribute("aria-hidden", "true");
+            mark.textContent = icon;
+            const label = document.createElement("span");
+            bind(label, "mission." + copy + ".title");
+            summary.append(mark, label);
+
+            const body = document.createElement("div");
+            body.className = "pg-mission-body";
+            const advice = document.createElement("p");
+            advice.className = "pg-recommendation";
+            bind(advice, "mission." + id + ".advice");
+            const nextStep = document.createElement("p");
+            bind(nextStep, "mission." + copy + ".guidance");
+
+            body.append(advice);
+            if (id === "alert") {
+                // Keep the original advice text for PDF export. Use neutral copy on screen.
+                advice.hidden = true;
+                const context = document.createElement("p");
+                context.className = "pg-action-context";
+                bind(context, noObviousSignals ? "finding.none" : "report.low_risk_guidance");
+                body.append(context);
+            }
+            body.append(nextStep);
+            if (id === "address" || id === "suspicious_links") {
+                const signals = id === "address" ? ["report.syntax_failed"] : urlSignals;
+                const list = document.createElement("ul");
+                list.className = "pg-action-signals";
+                for (const key of signals) {
+                    const item = document.createElement("li");
+                    bind(item, key);
+                    list.append(item);
+                }
+                body.append(list);
+                const evidence = document.createElement("a");
+                evidence.dataset.reportViewLink = id === "address" ? "email-evidence" : "domain-urls";
+                evidence.href = "#report-" + evidence.dataset.reportViewLink;
+                bind(evidence, id === "address" ? "report.view_evidence" : "report.view_network");
+                body.append(evidence);
+            }
+            mission.append(summary, body);
+            list.appendChild(mission);
+        });
+
+        recommendations.style.display = "grid";
+    }
+
+    // 5. Connect enhancements to existing analysis
+    const originalAnalyzeEmail = window.analyzeEmail;
+
+    if (typeof originalAnalyzeEmail === "function") {
+        let busy = false;
+
+        window.analyzeEmail = async function () {
+            if (busy) return;
+
+            const sender = document.getElementById(
+                "sender"
+            ).value.trim();
+
+            const body = document.getElementById(
+                "body"
+            ).value.trim();
+
+            if (!sender || !body) {
+                alert(t("analyzer.required"));
+                return;
+            }
+
+            busy = true;
+            window.pgEmailInput?.setBusy(true);
+
+            const submitButton = analysisForm?.querySelector(
+                'button[type="submit"]'
+            );
+
+            if (submitButton) {
+                submitButton.disabled = true;
+                bind(submitButton, "analyzer.running");
+            }
+
+            scanningBox.style.display = "block";
+            recommendations.style.display = "none";
+
+            // Prevent an old result being reused
+            latestAnalysis = null;
+            latestAnalysisInput = null;
+
+            try {
+                await originalAnalyzeEmail();
+
+                if (latestAnalysis?.trust_score) {
+                    showRecommendations(latestAnalysis);
+                }
+            } finally {
+                scanningBox.style.display = "none";
+
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    bind(submitButton, "analyzer.submit");
+                }
+
+                busy = false;
+                window.pgEmailInput?.setBusy(false);
+            }
+        };
+    }
+
+
+})();
+</script>
+
+<!-- ===== END PHISHGUARD ENHANCEMENTS ===== -->
+
+<!-- ===== CLICK TO ANIMATE TRUST SCORE ===== -->
+
+<style>
+#pgAnimateScoreButton {
+    display: block;
+    width: 190px;
+    margin: 0 auto 18px;
+    padding: 11px 14px;
+    border: 1px solid #5d94ff;
+    border-radius: 12px;
+    background: linear-gradient(110deg, #2454ac, #1685a8);
+    color: white;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .2s, filter .2s;
+}
+
+#pgAnimateScoreButton:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.15);
+}
+
+#pgAnimateScoreButton[aria-disabled="true"] {
+    opacity: .65;
+    cursor: wait;
+}
+</style>
+
+
+
+<!-- ===== PHISHGUARD UI FIXES ===== -->
+
+<style>
+/* Keep the chat button clickable */
+.chat-button {
+    z-index: 1101 !important;
+}
+
+/* Robot speech above normal page elements */
+.robot-speech {
+    z-index: 1102 !important;
+}
+
+/* Make Trust Score clickable */
+#scoreRing {
+    cursor: pointer;
+}
+
+#scoreRing:focus-visible {
+    outline: 3px solid #46d6ed;
+    outline-offset: 5px;
+}
+</style>
+
+
+
+<!-- ===== HIDE TRUST SCORE UNTIL CLICK ===== -->
+
+<style>
+/* Hide score details until the user reveals them */
+#results.pg-score-locked #scoreNumber,
+#results.pg-score-locked #scoreResult,
+#results.pg-score-locked #riskResult {
+    visibility: hidden !important;
+}
+
+#results.pg-score-locked #scoreRing {
+    background: conic-gradient(
+        #283d5b 0%,
+        #283d5b 100%
+    ) !important;
+}
+</style>
+
+
+
+<!-- ===== PHISHGUARD SMART FEATURES ===== -->
+<style>
+.pg-extra {
+    margin-top: 22px;
+}
+.pg-extra h2 {
+    margin-bottom: 10px;
+}
+.pg-extra p {
+    color: #a9bddb;
+    line-height: 1.7;
+    font-size: 13px;
+}
+.pg-highlight-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 2;
+    padding: 18px;
+    background: #0b162a;
+    border: 1px solid #344c71;
+    border-radius: 12px;
+    font-size: 14px;
+}
+.pg-highlight-text mark {
+    background: #a83b52;
+    color: white;
+    border-radius: 5px;
+    padding: 2px 4px;
+}
+.pg-timeline {
+    display: grid;
+    gap: 12px;
+    margin-top: 20px;
+}
+.pg-step {
+    border-left: 3px solid #46d6ed;
+    background: #132743;
+    padding: 13px 16px;
+    border-radius: 0 12px 12px 0;
+    color: #d4e7ff;
+    font-size: 13px;
+}
+.pg-question {
+    margin: 18px 0;
+    padding: 16px;
+    border: 1px solid #304765;
+    border-radius: 13px;
+    background: #101c32;
+}
+.pg-question strong {
+    display: block;
+    margin-bottom: 12px;
+}
+.pg-question label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 400;
+    cursor: pointer;
+}
+.pg-question input {
+    width: auto;
+    accent-color: #46d6ed;
+}
+.pg-quiz-result {
+    margin-top: 16px;
+    padding: 15px;
+    border-radius: 12px;
+    background: #183b47;
+    color: #a7f5e0;
+    line-height: 1.8;
+}
+.pg-small-button {
+    background: #326fcb;
+    border: 0;
+    color: white;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-weight: 750;
+    margin-top: 12px;
+}
+</style>
+
+<script>
+(function () {
+    "use strict";
+
+    const main = document.querySelector("main.main");
+    const results = document.getElementById("results");
+
+    if (!main || !results) return;
+
+    // ===== 1. Suspicious Words Highlighter =====
+
+    const highlightPanel = document.getElementById("pgHighlighter");
+
+    function highlightText(output, source, phrases) {
+        output.replaceChildren();
+        const folded = source.toLowerCase();
+        const matches = [];
+
+        phrases.forEach(phrase => {
+            const needle = phrase.toLowerCase();
+            let position = 0;
+
+            while (true) {
+                const index = folded.indexOf(
+                    needle, position
+                );
+
+                if (index === -1) break;
+
+                matches.push({
+                    start: index,
+                    end: index + phrase.length
+                });
+
+                position = index + phrase.length;
+            }
+        });
+
+        matches.sort((a, b) =>
+            a.start - b.start || b.end - a.end
+        );
+
+        let cursor = 0;
+
+        matches.forEach(match => {
+            if (match.start < cursor) return;
+
+            output.appendChild(
+                document.createTextNode(
+                    source.slice(cursor, match.start)
+                )
+            );
+
+            const mark = document.createElement("mark");
+            mark.textContent = source.slice(
+                match.start, match.end
+            );
+
+            output.appendChild(mark);
+            cursor = match.end;
+        });
+
+        output.appendChild(
+            document.createTextNode(
+                source.slice(cursor)
+            )
+        );
+
+    }
+
+    function showHighlights(data) {
+        highlightPanel.open = false;
+        const phrases = (data.content?.suspicious_phrases_found || [])
+            .filter(phrase => typeof phrase === "string" && phrase.trim());
+        highlightText(document.getElementById("pgHighlightedSubject"), latestAnalysisInput.subject, phrases);
+        highlightText(document.getElementById("pgHighlightedEmail"), latestAnalysisInput.body, phrases);
+        highlightPanel.style.display = "block";
+    }
+
+    // ===== 2. Threat Detection Timeline =====
+
+    const timelinePanel = document.createElement("section");
+    timelinePanel.className = "panel pg-extra";
+    timelinePanel.style.display = "none";
+
+    timelinePanel.innerHTML = `
+        <h2>⏱️ ${msg("timeline.title")}</h2>
+        <p>
+            ${msg("timeline.explain")}
+        </p>
+        <div class="pg-timeline" id="pgTimeline"></div>
+    `;
+
+    results.appendChild(timelinePanel);
+
+    function showTimeline(data) {
+        const steps = [
+            ["📧", "result.sender"],
+            ["🌐", "result.domain"],
+            ["📝", "result.content"],
+            ["🔗", "result.urls"],
+            ["🧠", "result.ml_full"],
+            ["🛡️", "result.final_security"]
+        ];
+
+        const container = timelinePanel.querySelector("#pgTimeline");
+
+        container.replaceChildren();
+
+        steps.forEach(([icon, key], index) => {
+            const row = document.createElement("div");
+            row.className = "pg-step";
+            row.append("✓ " + (index + 1) + ". " + icon + " ");
+            const caption = document.createElement("span");
+            bind(caption, key);
+            row.append(caption);
+            container.appendChild(row);
+        });
+    }
+
+    // ===== 3. Phishing Awareness Quiz =====
+
+    const quizPanel = document.createElement("section");
+    quizPanel.className = "panel pg-extra";
+
+    quizPanel.innerHTML = `
+        <h2>🎮 Phishing Awareness Quiz</h2>
+        <p>
+            Test your knowledge with five
+            cybersecurity questions.
+        </p>
+        <div id="pgQuizQuestions"></div>
+        <button type="button"
+                class="pg-small-button"
+                id="pgCheckQuiz">
+            Check My Answers
+        </button>
+        <div id="pgQuizResult"
+             aria-live="polite"></div>
+    `;
+
+    main.appendChild(quizPanel);
+
+    const questions = [
+        {
+            q: "What is phishing?",
+            options: [
+                "A type of online fraud",
+                "A computer upgrade",
+                "A safe email service"
+            ],
+            answer: 0,
+            why: "Phishing tricks people into revealing information or taking unsafe actions."
+        },
+        {
+            q: "What should you do with a suspicious link?",
+            options: [
+                "Click it immediately",
+                "Verify it through an official source",
+                "Forward it to everyone"
+            ],
+            answer: 1,
+            why: "Always verify suspicious links independently."
+        },
+        {
+            q: "Does HTTPS guarantee a website is safe?",
+            options: [
+                "Yes",
+                "No",
+                "Only on mobile"
+            ],
+            answer: 1,
+            why: "HTTPS encrypts the connection but does not prove a site is trustworthy."
+        },
+        {
+            q: "Which is a common phishing warning sign?",
+            options: [
+                "An urgent password request",
+                "A normal greeting",
+                "A company logo"
+            ],
+            answer: 0,
+            why: "Urgency and requests for sensitive data are common phishing tactics."
+        },
+        {
+            q: "What should you do if an email asks for your OTP?",
+            options: [
+                "Share it immediately",
+                "Post it online",
+                "Never share it and verify the request"
+            ],
+            answer: 2,
+            why: "One-time passwords should never be shared with someone requesting them."
+        }
+    ];
+
+    const quizContainer = document.getElementById(
+        "pgQuizQuestions"
+    );
+
+    questions.forEach((item, index) => {
+        const block = document.createElement("div");
+        block.className = "pg-question";
+
+        const heading = document.createElement("strong");
+        heading.textContent =
+            (index + 1) + ". " + item.q;
+
+        block.appendChild(heading);
+
+        item.options.forEach((option, optionIndex) => {
+            const label = document.createElement("label");
+            const radio = document.createElement("input");
+
+            radio.type = "radio";
+            radio.name = "pgQuiz" + index;
+            radio.value = optionIndex;
+
+            label.appendChild(radio);
+            label.appendChild(
+                document.createTextNode(option)
+            );
+
+            block.appendChild(label);
+        });
+
+        quizContainer.appendChild(block);
+    });
+
+    document.getElementById("pgCheckQuiz")
+        .addEventListener("click", function () {
+
+        let score = 0;
+        const explanations = [];
+
+        questions.forEach((item, index) => {
+            const selected = document.querySelector(
+                'input[name="pgQuiz' + index + '"]:checked'
+            );
+
+            if (
+                selected &&
+                Number(selected.value) === item.answer
+            ) {
+                score++;
+            } else {
+                explanations.push(
+                    "Question " + (index + 1) +
+                    ": " + item.why
+                );
+            }
+        });
+
+        const output = document.getElementById(
+            "pgQuizResult"
+        );
+
+        output.replaceChildren();
+        output.className = "pg-quiz-result";
+
+        const heading = document.createElement("strong");
+        heading.textContent =
+            "Your Score: " + score + "/5";
+
+        output.appendChild(heading);
+
+        explanations.forEach(text => {
+            const paragraph = document.createElement("p");
+            paragraph.textContent = text;
+            output.appendChild(paragraph);
+        });
+
+        if (score === 5) {
+            const message = document.createElement("p");
+            message.textContent =
+                "🎉 Excellent! You got everything correct!";
+            output.appendChild(message);
+        }
+    });
+
+    // ===== Connect features to email analysis =====
+
+    const previousAnalyze = window.analyzeEmail;
+
+    if (typeof previousAnalyze === "function") {
+        window.analyzeEmail = async function (...args) {
+            highlightPanel.style.display = "none";
+            timelinePanel.style.display = "none";
+
+            // Reset old analysis so failed requests
+            // cannot display stale findings.
+            latestAnalysis = null;
+
+            let report = null;
+            try {
+                await previousAnalyze.apply(this, args);
+                if (!latestAnalysis?.trust_score) return;
+
+                showHighlights(latestAnalysis);
+                showTimeline(latestAnalysis);
+                if (!ENABLE_SOLAR_RISK_SCENE) presentAnalysisReport();
+                report = latestAnalysis;
+            } finally {
+                if (!report) {
+                    latestAnalysis = null;
+                    latestAnalysisInput = null;
+                }
+                console.debug(report
+                    ? "[PhishGuard Analyze] Report ready."
+                    : "[PhishGuard Analyze] Report failed.");
+                document.dispatchEvent(new CustomEvent("pg-analysis-rendered", { detail: report }));
+            }
+        };
+    }
+})();
+</script>
+<!-- ===== END PHISHGUARD SMART FEATURES ===== -->
+
+
+<!-- ===== PHISHGUARD INTERACTIVE EXPERIENCE V2 ===== -->
+<style>
+/* The original static timeline and multiple-choice quiz are replaced. */
+#pgTimeline, #pgQuizQuestions, #pgCheckQuiz, #pgQuizResult { display:none !important; }
+.pg-extra:has(#pgTimeline), .pg-extra:has(#pgQuizQuestions) { display:none !important; }
+#pgScanning { display:none !important; }
+
+#pgLiveScan {display:none;margin:24px 0;scroll-margin-top:25px;border:1px solid #3776a8;
+  border-radius:20px;background:linear-gradient(145deg,#102746,#10192f);padding:25px;
+  box-shadow:0 16px 55px #0004}
+.pg-live-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pg-live-title h2{margin:0;font-size:20px}
+#pgScanStatus{font-size:12px;color:#8be6db}
+.pg-live-track{height:11px;background:#233b5b;border-radius:30px;overflow:hidden;margin:20px 0 8px}
+#pgLiveBar{height:100%;width:0;background:linear-gradient(90deg,#4478fa,#49e2d3);
+ transition:width .45s ease;border-radius:30px}
+.pg-live-meta{display:flex;justify-content:space-between;color:#9cb8d6;font-size:12px;margin-bottom:17px}
+.pg-live-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pg-live-step{padding:13px;border:1px solid #2c4261;border-radius:11px;background:#101d33;
+ color:#7f96b5;display:flex;align-items:center;gap:9px;font-size:13px}
+.pg-live-step[data-state="active"]{border-color:#56cfff;color:#e7f9ff;background:#183754;
+ box-shadow:0 0 15px #46d6ed20}
+.pg-live-step[data-state="done"]{border-color:#2f776c;color:#86f0cb}
+.pg-live-step .pg-symbol{font-size:17px}
+.pg-live-note{color:#94a8c8;font-size:12px;line-height:1.6;margin:16px 0 0}
+
+@media(max-width:650px){.pg-live-steps{grid-template-columns:1fr}}
+:where(html[data-motion-active="reduced"]) #pgLiveBar {
+    transition: none;
+}
+</style>
+<!-- ===== END PHISHGUARD INTERACTIVE EXPERIENCE V2 ===== -->
+
+
+<!-- ===== NAVIGATION: ALL FEATURES, NORMAL PAGE SCROLL ===== -->
+<style>
+@media (min-width: 851px) {
+  .layout {
+    align-items: start !important;
+  }
+
+  .sidebar {
+    position: sticky !important;
+    top: 0 !important;
+    height: 100vh !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    z-index: 100;
+  }
+}
+@media (max-width: 850px) {
+  .layout { display: block; }
+  .sidebar {position:static !important;top:auto !important;}
+}
+#pgAnalyzer,#pgLiveScan,#results,#pgTrustScore,#pgHighlighter,
+#pgRecommendations,#pgSpotGame,#pgChecklist {scroll-margin-top:24px;}
+
+.pg-skip-link {
+  position: absolute;
+  z-index: 1100;
+  inset: 12px auto auto 12px;
+  inset-inline: 12px auto;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #162943;
+  color: #fff;
+}
+.pg-skip-link:not(:focus) { clip-path: inset(50%); }
+.pg-skip-link:focus,
+:is(.sidebar, .main, #aiChatBox, #pgAssessmentCompanion) :is(a, button, summary, input, textarea):focus-visible,
+.chat-button:focus-visible { outline: 2px solid #9aeaff; outline-offset: 3px; }
+#pgWorkspace:focus-visible { outline: 2px solid #9aeaff; outline-offset: -4px; }
+
+@media (max-width: 850px) {
+  .main { padding-block-end: 100px; }
+  .sidebar, html[dir="rtl"] .sidebar {
+    gap: 10px;
+    padding: 14px 16px;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--line);
+  }
+  #pgSpotGame button, #pgDownloadPDF, #aiChatBox :is(button, input) { min-block-size: 44px; }
+  .main :is(a, button, summary, input, textarea):focus { scroll-margin-block-end: 96px; }
+}
+</style>
+<script>
+(function(){
+  const nav = document.querySelector("#pgWorkspaceSidebar .sidebar-scroll");
+  const reportLinks = document.getElementById("pgReportShortcuts");
+  const results = document.getElementById("results");
+  const sectionLinks = [...nav.querySelectorAll("[data-workspace-target]")];
+  const analyzeLink = sectionLinks[0];
+
+  function setCurrent(link) {
+    for (const item of sectionLinks) {
+      if (item === link) item.setAttribute("aria-current", "page");
+      else item.removeAttribute("aria-current");
+    }
+  }
+
+  function focusSection(link, smooth = false) {
+    const section = document.getElementById(link.dataset.workspaceTarget);
+    const heading = document.getElementById("pgWorkspaceTitle");
+    if (!section || !heading) return;
+    heading.tabIndex = -1;
+    heading.classList.add("pg-task-heading");
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "instant" });
+  }
+
+  function syncDestination(focus) {
+    const link = sectionLinks.find(item => item.hash === location.hash);
+    setCurrent(link || analyzeLink);
+    if (link && focus) {
+      if (link.hash === '#pgAnalyzer') document.getElementById('pgWorkspace').classList.remove('pg-report-mode');
+      focusSection(link);
+    }
+  }
+
+  nav.addEventListener("click", event => {
+    const link = event.target.closest?.("[data-workspace-target]");
+    if (!link || event.defaultPrevented || event.button !== 0 ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    if (link.hash !== location.hash) history.pushState(null, "", link.hash);
+    nav.querySelector("details[open]")?.removeAttribute("open");
+    setCurrent(link);
+    if (link.hash === '#pgAnalyzer') document.getElementById('pgWorkspace').classList.remove('pg-report-mode');
+    focusSection(link, !pgMotion.reduced() && !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  });
+  window.addEventListener("hashchange", event => {
+    syncDestination(new URL(event.newURL).hash === location.hash);
+  });
+  const initialHash = location.hash;
+  syncDestination(false);
+  // Give the destination heading focus after the browser handles the initial fragment.
+  window.addEventListener("pageshow", () => {
+    if (location.hash === initialHash) syncDestination(true);
+  }, { once: true });
+
+  function syncReportLinks() {
+    reportLinks.hidden = getComputedStyle(results).display === "none";
+    if (location.hash.startsWith("#report-")) setCurrent(analyzeLink);
+    if (reportLinks.hidden) {
+      reportLinks.open = false;
+      window.pgReportViews?.clear();
+    }
+  }
+  // Observe the presented report only. The shortcuts never gate analysis.
+  syncReportLinks();
+  new MutationObserver(syncReportLinks).observe(results, { attributeFilter: ["style"] });
+})();
+</script>
+<!-- ===== END NAVIGATION UPDATE ===== -->
+<!-- NEW LIVE SECURITY SCAN - INDEPENDENT VERSION -->
+<style>
+#pgLiveScan {
+  display: none;
+  margin: 24px 0;
+  padding: 24px;
+  border: 1px solid #3776a8;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #102746, #10192f);
+}
+
+#pgLiveScan h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+}
+
+#pgNewScanStatus {
+  color: #8be6db;
+  font-size: 13px;
+}
+
+.pg-new-track {
+  height: 11px;
+  background: #233b5b;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 20px 0 10px;
+}
+
+#pgNewScanBar {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #4478fa, #49e2d3);
+  border-radius: 20px;
+  transition: width .4s ease;
+}
+
+#pgNewScanPercent {
+  text-align: right;
+  color: #a8c9e9;
+  font-size: 13px;
+}
+
+.pg-new-steps {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.pg-new-step {
+  padding: 12px;
+  border: 1px solid #2c4261;
+  border-radius: 10px;
+  color: #8da6c6;
+  background: #101d33;
+  font-size: 13px;
+}
+
+.pg-new-step.active {
+  border-color: #56cfff;
+  color: white;
+}
+
+.pg-new-step.done {
+  border-color: #2f776c;
+  color: #86f0cb;
+}
+
+@media (max-width: 650px) {
+  .pg-new-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Live Security Scan effects */
+#pgLiveScan,
+#pgLiveScan > .pg-new-steps > .pg-new-step.active {
+  position: relative;
+}
+
+#pgLiveScan::before,
+#pgLiveScan > .pg-new-steps > .pg-new-step.active::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid #63e7ff;
+  border-radius: inherit;
+  box-shadow: inset 0 0 14px #36d8ff38, 0 0 14px #36d8ff45;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#pgLiveScan:has(> .pg-new-steps > .pg-new-step.active)::before {
+  opacity: .5;
+}
+
+#pgLiveScan > .pg-new-steps > .pg-new-step.active {
+  border-color: #70e9ff;
+  background: #12334c;
+}
+
+#pgLiveScan > .pg-new-steps > .pg-new-step.active::before {
+  opacity: .6;
+}
+
+#pgLiveScan > .pg-new-track > #pgNewScanBar {
+  position: relative;
+  overflow: hidden;
+}
+
+#pgLiveScan:has(> .pg-new-steps > .pg-new-step:last-child.done)::before {
+  border-color: #81ffbf;
+  box-shadow: inset 0 0 20px #48ef9645, 0 0 22px #48ef9650;
+  opacity: .38;
+}
+
+#pgLiveScan:has(> .pg-new-steps > .pg-new-step:last-child.done)
+  > .pg-new-track > #pgNewScanBar {
+  background: linear-gradient(90deg, #159d77, #67f7b5);
+}
+
+@media (max-width: 650px) {
+  #pgLiveScan { padding: 16px; }
+  #pgLiveScan > .pg-new-steps > .pg-new-step { overflow-wrap: anywhere; }
+}
+
+:where(html[data-motion-active="full"]) #pgLiveScan:has(> .pg-new-steps > .pg-new-step.active)::before {
+  animation: pg-live-scan-pulse 1.5s ease-in-out infinite;
+}
+
+:where(html[data-motion-active="full"]) #pgLiveScan > .pg-new-steps > .pg-new-step.active::before {
+  animation: pg-live-scan-pulse 1.5s ease-in-out infinite;
+}
+
+:where(html[data-motion-active="full"]) #pgLiveScan:has(> .pg-new-steps > .pg-new-step.active)
+  > .pg-new-track > #pgNewScanBar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 32%, #e5ffffdd 50%, transparent 68%);
+  pointer-events: none;
+  animation: pg-live-scan-sweep 1.2s linear infinite;
+}
+
+:where(html[data-motion-active="full"]) #pgLiveScan:has(> .pg-new-steps > .pg-new-step:last-child.done)::before {
+  animation: pg-live-scan-complete 900ms ease-out;
+}
+
+:where(html[data-motion-active="reduced"]) #pgLiveScan > .pg-new-track > #pgNewScanBar { transition: none; }
+
+@keyframes pg-live-scan-pulse {
+  0%, 100% { opacity: .45; }
+  50% { opacity: .9; }
+}
+
+@keyframes pg-live-scan-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes pg-live-scan-complete {
+  0% { opacity: .55; }
+  25% { opacity: 1; }
+  100% { opacity: .38; }
+}
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  const form = document.querySelector(
+    'form[onsubmit*="analyzeEmail"]'
+  );
+
+  const results = document.getElementById("results");
+
+  if (!form || !results) return;
+
+  // Create the scan panel only once
+  if (document.getElementById("pgLiveScan")) return;
+
+  const scan = document.createElement("section");
+  scan.id = "pgLiveScan";
+
+  scan.innerHTML = `
+    <h2>🛡️ ${msg("scan.title")}</h2>
+    <div id="pgNewScanStatus" role="status">${msg("scan.ready")}</div>
+
+    <div class="pg-new-track">
+      <div id="pgNewScanBar"></div>
+    </div>
+
+    <div id="pgNewScanPercent" dir="ltr">0%</div>
+
+    <div class="pg-new-steps">
+      <div class="pg-new-step">✉️ ${msg("result.sender")}</div>
+      <div class="pg-new-step">🌐 ${msg("result.domain")}</div>
+      <div class="pg-new-step">📝 ${msg("result.content")}</div>
+      <div class="pg-new-step">🔗 ${msg("result.urls")}</div>
+      <div class="pg-new-step">🧠 ${msg("result.ml")}</div>
+      <div class="pg-new-step">🛡️ ${msg("result.final")}</div>
+    </div>
+
+    <p style="color:#94a8c8;font-size:12px;margin-top:16px">
+      ${msg("scan.explain")}
+    </p>
+  `;
+
+  results.before(scan);
+
+  const bar = document.getElementById("pgNewScanBar");
+  const status = document.getElementById("pgNewScanStatus");
+  const percent = document.getElementById("pgNewScanPercent");
+  const steps = [...scan.querySelectorAll(".pg-new-step")];
+
+  let timer = null;
+  let running = false;
+  let finalStageElapsed = false;
+  let stage = 0;
+
+  const scene = document.getElementById("pgSolarAssessment");
+  const category = document.getElementById("pgSolarCategory");
+  const robotHolder = document.getElementById("pgSolarRobot");
+  const skip = document.getElementById("pgSolarSkip");
+  const solarAvailable = Boolean(scene && category && robotHolder && skip &&
+    typeof scene.showModal === "function" && typeof scene.close === "function");
+  const sceneThemes = new Map([
+    ["Likely Legitimate", "green"],
+    ["Suspicious - Review Required", "amber"],
+    ["Potential Phishing", "red"]
+  ]);
+
+  let sceneTimer = null;
+  let exitTimer = null;
+  let sceneActive = false;
+  let readyReport = null;
+
+  function finishScene(present = true) {
+    clearTimeout(sceneTimer);
+    clearTimeout(exitTimer);
+    sceneTimer = null;
+    exitTimer = null;
+    if (!sceneActive) return;
+    sceneActive = false;
+    try {
+      if (scene.open) scene.close();
+      delete scene.dataset.closing;
+      delete scene.dataset.theme;
+      category.textContent = "";
+      robotHolder.replaceChildren();
+    } catch {
+      console.debug("[PhishGuard Solar] Scene cleanup failed.");
+    } finally {
+      if (present) presentAnalysisReport();
+    }
+  }
+
+  function dismissScene() {
+    if (!sceneActive || scene.hasAttribute("data-closing")) return;
+    clearTimeout(sceneTimer);
+    if (pgMotion.reduced()) {
+      finishScene();
+      return;
+    }
+    scene.dataset.closing = "";
+    exitTimer = setTimeout(finishScene, 150);
+  }
+
+  function showScene(report) {
+    if (sceneActive) return;
+    const mascot = document.querySelector("#phishguard3D svg");
+    if (!mascot || !solarAvailable) {
+      presentAnalysisReport();
+      return;
+    }
+
+    sceneActive = true;
+    try {
+      const clone = mascot.cloneNode(true);
+      const ids = new Map();
+      clone.querySelectorAll("[id]").forEach(node => {
+        ids.set(node.id, "pg-solar-" + node.id);
+        node.id = ids.get(node.id);
+      });
+      clone.querySelectorAll("[fill]").forEach(node => {
+        const reference = /^url\(#(.+)\)$/.exec(node.getAttribute("fill"));
+        if (reference && ids.has(reference[1])) {
+          node.setAttribute("fill", "url(#" + ids.get(reference[1]) + ")");
+        }
+      });
+      robotHolder.replaceChildren(clone);
+      const classification = report.trust_score?.classification;
+      const theme = sceneThemes.get(classification);
+      scene.dataset.theme = theme || "cyan";
+      const classificationKey = termKey("classification", classification) || "classification.unknown";
+      category.innerHTML = msg("solar.category") + " " + msg(classificationKey);
+      sceneTimer = setTimeout(dismissScene, 10000);
+      scene.showModal();
+      skip.focus();
+    } catch {
+      finishScene();
+    }
+  }
+
+  if (ENABLE_SOLAR_RISK_SCENE && solarAvailable) {
+    skip.addEventListener("click", dismissScene);
+    scene.addEventListener("cancel", event => {
+      event.preventDefault();
+      dismissScene();
+    });
+    scene.addEventListener("close", () => {
+      if (!scene.open && sceneActive) finishScene();
+    });
+    window.addEventListener("pagehide", () => finishScene());
+  }
+
+
+  function update(completed) {
+    steps.forEach((step, index) => {
+      step.classList.toggle("done", index < completed);
+      step.classList.toggle(
+        "active",
+        index === completed && completed < 6
+      );
+    });
+
+    const value = completed === 6
+      ? 100
+      : Math.round(completed / 6 * 90);
+
+    bar.style.width = value + "%";
+    percent.textContent = value + "%";
+  }
+
+  function stopScan() {
+    running = false;
+    clearInterval(timer);
+    timer = null;
+  }
+
+  function complete() {
+    if (!running || !finalStageElapsed || !readyReport) return;
+
+    const report = readyReport;
+    readyReport = null;
+    stopScan();
+    update(6);
+    bind(status, "scan.complete");
+    if (ENABLE_SOLAR_RISK_SCENE) showScene(report);
+  }
+
+  document.addEventListener("pg-analysis-rendered", event => {
+    if (!event.detail) {
+      readyReport = null;
+      stopScan();
+      results.style.display = "none";
+      scan.style.display = "none";
+      return;
+    }
+    if (!running) {
+      if (ENABLE_SOLAR_RISK_SCENE) presentAnalysisReport();
+      return;
+    }
+    readyReport = event.detail;
+    complete();
+  });
+
+  function start() {
+    if (ENABLE_SOLAR_RISK_SCENE) finishScene(false);
+    stopScan();
+    running = true;
+    readyReport = null;
+    finalStageElapsed = false;
+    stage = 0;
+
+    results.style.display = "none";
+    document.getElementById("phishguard3D").hidden = true;
+    document.getElementById("robotSpeech").classList.remove("robot-visible");
+    scan.style.display = "block";
+    bind(status, "scan.running");
+    update(0);
+
+    scan.scrollIntoView({
+      behavior: pgMotion.reduced() ? "auto" : "smooth",
+      block: "start"
+    });
+
+    timer = setInterval(() => {
+      if (stage < 5) {
+        stage++;
+        update(stage);
+        if (stage === 5 && !readyReport) {
+          bind(status, "scan.waiting");
+        }
+        return;
+      }
+      finalStageElapsed = true;
+      complete();
+    }, 600);
+  }
+
+  function launchEnvelope(button) {
+    if (pgMotion.reduced()) return;
+    const from = button.getBoundingClientRect();
+    const to = scan.querySelector("h2").getBoundingClientRect();
+    const x = from.left + window.scrollX + from.width / 2 - 15;
+    const y = from.top + window.scrollY + from.height / 2 - 10;
+    const endX = to.left + window.scrollX + 5;
+    const endY = to.top + window.scrollY + to.height / 2 - 10;
+    const envelope = document.createElement("span");
+    envelope.className = "pg-analysis-envelope";
+    envelope.setAttribute("aria-hidden", "true");
+    const animation = envelope.animate([
+      { transform: `translate(${x}px, ${y}px) scale(.75)`, opacity: 0, offset: 0 },
+      { opacity: 1, offset: .18 },
+      { opacity: .9, offset: .75 },
+      { transform: `translate(${endX}px, ${endY}px) scale(.65)`, opacity: 0, offset: 1 }
+    ], { duration: 620, easing: "cubic-bezier(.3,.1,.3,1)" });
+    animation.finished.then(() => envelope.remove(), () => envelope.remove());
+    document.body.appendChild(envelope);
+  }
+
+  // Native invalid events do not bubble and prevent submit from firing.
+  form.addEventListener("invalid", () => {
+    console.debug("[PhishGuard Analyze] Native validation blocked submission.");
+  }, true);
+
+  // Listen to the form; do not replace analyzeEmail().
+  form.addEventListener("submit", function (event) {
+    if (window.pgEmailInput?.canAnalyze() === false) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    console.debug("[PhishGuard Analyze] Submit received.");
+    const sender = document.getElementById("sender")?.value.trim();
+    const body = document.getElementById("body")?.value.trim();
+
+    const waitingForReport = running && !readyReport;
+    const solarBusy = ENABLE_SOLAR_RISK_SCENE && (running || sceneActive);
+    if (waitingForReport || solarBusy) {
+      console.debug("[PhishGuard Analyze] Duplicate submission ignored.");
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    if (!sender || !body) return;
+
+    start();
+
+    const button = event.submitter;
+    if (event.isTrusted && button?.matches("button.primary[type='submit']") &&
+        document.getElementById("sender").value.trim().length <= 254 &&
+        document.getElementById("subject").value.length <= 500 &&
+        document.getElementById("body").value.length <= 50000 &&
+        typeof Element.prototype.animate === "function" &&
+        !pgMotion.reduced()) {
+      requestAnimationFrame(() => launchEnvelope(button));
+    }
+  }, true);
+})();
+</script>
+<!-- END NEW LIVE SECURITY SCAN -->
+ <!-- ANALYZE ANOTHER EMAIL BUTTON -->
+<style>
+#pgAnalyzeAnother {
+  display: none;
+  width: 100%;
+  margin-top: 24px;
+  padding: 15px 20px;
+  border: 1px solid #5d94ff;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #2454ac, #1685a8);
+  color: white;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#pgAnalyzeAnother:hover {
+  filter: brightness(1.15);
+}
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  const results = document.getElementById("results");
+  const form = document.querySelector(
+    'form[onsubmit*="analyzeEmail"]'
+  );
+
+  if (!results || !form) return;
+
+  const button = document.createElement("button");
+  button.id = "pgAnalyzeAnother";
+  button.type = "button";
+  bind(button, "analyzer.retry");
+
+  document.getElementById("pgReportActions").appendChild(button);
+
+  document.addEventListener("pg-analysis-rendered", event => {
+    button.style.display = event.detail?.trust_score ? "block" : "none";
+  });
+
+  button.addEventListener("click", function () {
+    // Clear the email fields.
+    form.reset();
+    latestAnalysis = null;
+    latestAnalysisInput = null;
+
+    // Hide the previous report and scan.
+    results.style.display = "none";
+    button.style.display = "none";
+
+    const scan = document.getElementById("pgLiveScan");
+    if (scan) scan.style.display = "none";
+
+    const scanning = document.getElementById("pgScanning");
+    if (scanning) scanning.style.display = "none";
+
+    // Prepare Trust Score for the next email.
+    window.pgReportReveal?.lock();
+
+    // Hide the previous robot message.
+    document.getElementById("robotSpeech")
+      ?.classList.remove("robot-visible");
+
+    document.querySelector(".robot-widget")
+      ?.classList.remove("robot-visible");
+
+    const robot3D = document.getElementById("phishguard3D");
+    if (robot3D) robot3D.hidden = true;
+
+    // Return to the email form.
+    document.getElementById("pgWorkspace").classList.remove("pg-report-mode");
+    document.getElementById("pgAnalyzer")
+      ?.scrollIntoView({
+        behavior: pgMotion.reduced() ? "auto" : "smooth",
+        block: "start"
+      });
+
+    document.getElementById("sender")?.focus();
+  });
+})();
+</script>
+<!-- END ANALYZE ANOTHER EMAIL BUTTON -->
+<style>
+/* Floating assistant and assessment mascot */
+#aiChatMessages { max-height: none; }
+#pgAssessmentCompanion {
+    --pg-workspace-inset: clamp(20px, 4vw, 64px);
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-inline-end: calc(-1 * var(--pg-workspace-inset));
+    overflow: clip;
+}
+#pgAssessmentCompanion:has(#phishguard3D[hidden]):not(:has(.robot-visible)) { display: none; }
+#phishguard3D {
+    position: relative;
+    flex: 0 0 auto;
+    order: 1;
+    width: clamp(154px, 27vw, 195px);
+    aspect-ratio: 252 / 242;
+    margin-inline-end: -14px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+#phishguard3D[hidden] { display: none; }
+#phishguard3D:focus-visible, .robot-speech button:focus-visible {
+    outline: 2px solid #a8f5ff;
+    outline-offset: -3px;
+    border-radius: 10px;
+}
+.pg-assessment-robot {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 4px 8px #3fcfff55);
+}
+.pg-robot-wave-arm { transform-origin: 91px 158px; }
+.pg-robot-mint-eyes, .pg-robot-beacon { filter: drop-shadow(0 0 3px #73ffdb); }
+.pg-robot-mint-eyes, .pg-robot-smile { transform-box: fill-box; transform-origin: center; }
+#pgAssessmentCompanion .robot-speech {
+    position: relative;
+    inset: auto;
+    max-width: calc(100% - 12px);
+    margin: 12px auto 12px 0;
+    max-height: 320px;
+}
+@media (max-width: 740px) {
+    #pgAssessmentCompanion { --pg-workspace-inset: 15px; }
+    #aiChatBox { --pg-chat-inset: 12px; --pg-chat-bottom: 90px; }
+    .chat-button { right: 12px; bottom: 12px; }
+}
+@media (max-width: 520px) {
+    .chat-button { width: 48px; height: 48px; border-radius: 14px; font-size: 22px; }
+    #aiChatBox { --pg-chat-bottom: 70px; }
+}
+@media (min-width: 1536px) and (min-height: 850px) {
+    .layout:has(#phishguard3D:not([hidden])) { padding-inline-end: 248px; }
+    #phishguard3D {
+        position: fixed;
+        z-index: 2;
+        top: 14px;
+        right: 0;
+        width: 246px;
+        margin-inline-end: 0;
+    }
+    body:not(:has(> #aiChatBox:not([hidden]))) #pgAssessmentCompanion .robot-speech {
+        position: fixed;
+        inset: 255px 12px auto auto;
+        width: 224px;
+        margin: 0;
+    }
+}
+:where(html[data-motion-active="full"]) #phishguard3D:not([hidden]) .pg-assessment-robot {
+    animation: pg-assessment-peek 540ms ease-out backwards;
+}
+:where(html[data-motion-active="full"]) .pg-robot-body { animation: pg-assessment-hover 6s ease-in-out infinite; }
+:where(html[data-motion-active="full"]) .pg-robot-mint-eyes { animation: pg-assessment-blink 5s ease-in-out infinite; }
+:where(html[data-motion-active="full"]) #phishguard3D.robot-talking .pg-robot-smile {
+    animation: pg-assessment-speech .25s ease-in-out infinite alternate;
+}
+@keyframes pg-assessment-peek { from { opacity: 0; transform: translateX(36px); } }
+@keyframes pg-assessment-hover { 50% { transform: translateY(-3px); } }
+@keyframes pg-assessment-blink {
+    0%, 45%, 51%, 100% { transform: scaleY(1); }
+    48% { transform: scaleY(.12); }
+}
+@keyframes pg-assessment-speech { to { transform: scaleY(1.8); } }
+
+/* Threat Breakdown diagnostics */
+#results .pg-diagnostic {
+    min-width: 0;
+    border-color: #375673;
+    background: linear-gradient(145deg, #172e46, #101c32 68%);
+    box-shadow: inset 0 1px #9fe7ff20;
+}
+#results .pg-diagnostic h3 {
+    margin-bottom: 10px;
+    font-size: 14px;
+    letter-spacing: .02em;
+}
+#results .pg-diagnostic:hover { border-color: #5986a5; }
+#results .pg-diagnostic p { margin: 0; }
+#results .pg-diagnostic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+    gap: 6px;
+    margin: 8px 0 0;
+}
+#results .pg-diagnostic-grid > div {
+    min-width: 0;
+    padding: 6px 8px;
+    border-radius: 7px;
+    background: #0c192c;
+}
+#results .pg-diagnostic dt { color: #b8ccdf; font-size: 12px; }
+#results .pg-diagnostic dd { margin: 0; overflow-wrap: anywhere; }
+#results .pg-diagnostic-chip {
+    display: inline-block;
+    padding: 0 7px;
+    border: 1px solid #57758d;
+    border-radius: 5px;
+    color: #e1edf7;
+}
+#results .pg-diagnostic-chip[data-tone="caution"] {
+    border-color: #ad794a;
+    color: #ffd29a;
+}
+#results .pg-diagnostic-url {
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid #355775;
+    overflow-wrap: anywhere;
+}
+</style>
+<style>
+/* Cyber Buddy solar assessment */
+#pgSolarAssessment {
+    --solar: #72e7ff;
+    width: min(92vw, 620px);
+    max-height: min(92dvh, 740px);
+    padding: clamp(16px, 4vw, 30px);
+    border: 1px solid var(--solar);
+    border-radius: 22px;
+    overflow: auto;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 45%, #17354b, #080f20 72%);
+    color: #edf7ff;
+    box-shadow: 0 20px 80px #020712df;
+}
+#pgSolarAssessment[data-theme="green"] { --solar: #73ffc0; }
+#pgSolarAssessment[data-theme="amber"] { --solar: #ffd27c; }
+#pgSolarAssessment[data-theme="red"] { --solar: #ff8598; }
+#pgSolarAssessment::backdrop { background: #030714cf; }
+#pgSolarAssessment h2 { margin: 0; font-size: clamp(20px, 4vw, 30px); }
+#pgSolarCategory { margin: 10px 0 12px; color: var(--solar); font-weight: 750; }
+.pg-solar-art {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    width: min(100%, 420px, 56dvh);
+    aspect-ratio: 1;
+    margin: 4px auto;
+    overflow: clip;
+}
+.pg-solar-rays, .pg-solar-particles {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 50%;
+}
+.pg-solar-rays {
+    inset: 5%;
+    background: repeating-conic-gradient(from 7deg, transparent 0 11deg,
+        var(--solar) 14deg, transparent 17deg 28deg);
+    mask-image: radial-gradient(circle, transparent 19%, #000 42%, transparent 72%);
+    opacity: .72;
+}
+.pg-solar-particles {
+    inset: 10%;
+    color: var(--solar);
+    background:
+        radial-gradient(circle at 16% 37%, currentColor 1px, transparent 3px),
+        radial-gradient(circle at 76% 19%, currentColor 1px, transparent 3px),
+        radial-gradient(circle at 87% 62%, currentColor 2px, transparent 4px),
+        radial-gradient(circle at 34% 84%, currentColor 1px, transparent 3px);
+}
+.pg-solar-art::before {
+    content: "";
+    position: absolute;
+    inset: 16%;
+    border: 1px solid var(--solar);
+    border-radius: 50%;
+    box-shadow: 0 0 34px var(--solar), inset 0 0 38px var(--solar);
+    opacity: .52;
+}
+#pgSolarRobot { position: relative; width: 82%; }
+#pgSolarRobot svg { display: block; width: 100%; height: auto; }
+#pgSolarSkip { min-height: 44px; }
+#pgSolarSkip:focus-visible { outline: 2px solid #b5eaff; outline-offset: 3px; }
+html:has(#pgSolarAssessment[open]) { overflow: hidden; }
+:where(html[data-motion-active="full"]) #pgSolarAssessment[open] { animation: pg-solar-enter 220ms ease-out; }
+:where(html[data-motion-active="full"]) #pgSolarAssessment[open][data-closing] { animation: pg-solar-exit 150ms ease-in both; }
+:where(html[data-motion-active="full"]) #pgSolarAssessment[open] .pg-solar-rays { animation: pg-solar-turn 18s linear infinite; }
+:where(html[data-motion-active="full"]) #pgSolarAssessment[open] .pg-solar-particles { animation: pg-solar-spark 4s ease-in-out infinite alternate; }
+@keyframes pg-solar-enter { from { opacity: 0; transform: scale(.97); } }
+@keyframes pg-solar-exit { to { opacity: 0; transform: scale(.98); } }
+@keyframes pg-solar-turn { to { transform: rotate(1turn); } }
+@keyframes pg-solar-spark { from { opacity: .38; } to { opacity: .85; transform: rotate(8deg); } }
+</style>
+</body></html>

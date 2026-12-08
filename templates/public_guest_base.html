@@ -1,0 +1,17 @@
+{% extends "public_base.html" %}
+{% set title_key = 'guest.title' %}
+{% block styles %}{% block extra_styles %}{% endblock %}{% endblock %}
+{% block content %}
+<section class="page-hero analyzer-hero pg-guest-heading"><div class="container">
+  <h1>{% block heading %}{% endblock %}</h1>
+  <p>{% block introduction %}{% endblock %}</p>
+</div></section>
+<section class="analyzer-page"><div class="container pg-guest-layout">
+  <div class="card">
+    <div class="card-body stack">
+      {% block form %}{% endblock %}
+      <div class="guest-page-footer">{% block footer %}{% endblock %}</div>
+    </div>
+  </div>
+</div></section>
+{% endblock %}

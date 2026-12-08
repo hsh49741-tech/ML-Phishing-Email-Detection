@@ -1,0 +1,160 @@
+{% extends "account_base.html" %}
+{% set title_key = 'shell.security_reports' if saved_only else 'history.title' %}
+{% set heading_key = 'appearance.saved_reports' if saved_only else 'history.heading' %}
+{% set intro_key = 'ux.history_saved_intro' if saved_only else 'ux.history_intro' %}
+
+{% block extra_styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/history.css') }}">
+{% endblock %}
+
+{% block content %}
+{% if config.get('ENABLE_SAVED_ANALYSIS_REPORTS') %}
+<nav class="history-scopes" aria-label="{{ t('workspace.nav_history') }}" data-i18n-aria-label="workspace.nav_history">
+    <a class="btn" href="{{ url_for('history') }}"{% if not saved_only %} aria-current="page"{% endif %}>{{ msg('ux.history_all') }}</a>
+    <a class="btn" href="{{ url_for('history', scope='saved') }}"{% if saved_only %} aria-current="page"{% endif %}>{{ msg('appearance.saved_reports') }}</a>
+</nav>
+{% endif %}
+<section class="account-panel history-search" aria-labelledby="pgHistorySearchTitle">
+    <h2 id="pgHistorySearchTitle">{{ msg('ux.history_filter') }}</h2>
+    {% if invalid_filters %}
+        <p class="history-filter-notice" role="status">{{ msg('history.invalid_filters') }}</p>
+    {% endif %}
+    <form id="pgHistoryFilters" method="post" action="{{ url_for('history') }}">
+        <input type="hidden" name="csrf_token" value="{{ history_csrf }}">
+        {% if saved_only %}<input type="hidden" name="scope" value="saved">{% endif %}
+        <div class="history-filter-grid">
+            <div class="history-filter-field history-query">
+                <label for="history-q">{{ msg('history.search') }}</label>
+                <input type="search" id="history-q" name="q" maxlength="64" value="{{ filters.q }}"
+                       placeholder="{{ t('history.search_placeholder') }}" data-i18n-placeholder="history.search_placeholder"
+                       dir="auto" autocomplete="off" aria-describedby="pgHistorySearchHelp">
+            </div>
+            <div class="history-filter-field history-filter-risk">
+                <label for="history-risk">{{ msg('history.risk_filter') }}</label>
+                <select id="history-risk" name="risk">
+                    <option value="" data-i18n="history.all_risks">{{ t('history.all_risks') }}</option>
+                    {% for key, category in risks.items() %}
+                        {% set label_key = translation_catalogue.terms.classification[category] %}
+                        <option value="{{ key }}" data-i18n="{{ label_key }}"{% if filters.risk == key %} selected{% endif %}>{{ t(label_key) }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="history-filter-field history-filter-sort">
+                <label for="history-sort">{{ msg('history.sort') }}</label>
+                <select id="history-sort" name="sort">
+                    {% for key in sorts %}
+                        <option value="{{ key }}" data-i18n="history.sort_{{ key }}"{% if filters.sort == key %} selected{% endif %}>{{ t('history.sort_' ~ key) }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <p class="history-filter-help" id="pgHistorySearchHelp">{{ msg('history.search_help') }}</p>
+        <details id="pgHistoryDates" class="history-dates"{% if filters['from'] or filters['to'] or invalid_filters %} open{% endif %}>
+            <summary>{{ msg('ux.history_dates') }}</summary>
+            <div class="history-date-fields">
+                <div class="history-filter-field">
+                    <label for="history-from">{{ msg('history.from') }}</label>
+                    <input type="date" id="history-from" name="from" value="{{ filters['from'] }}" aria-describedby="pgHistoryDateHelp">
+                </div>
+                <div class="history-filter-field">
+                    <label for="history-to">{{ msg('history.to') }}</label>
+                    <input type="date" id="history-to" name="to" value="{{ filters['to'] }}" aria-describedby="pgHistoryDateHelp">
+                </div>
+            </div>
+            <p class="history-filter-help" id="pgHistoryDateHelp">{{ msg('history.date_help') }}</p>
+        </details>
+        <div class="history-filter-footer">
+            <div class="history-filter-actions">
+                <button class="history-apply" type="submit">{{ msg('history.apply') }}</button>
+                <a class="history-button" href="{{ url_for('history', scope='saved') if saved_only else url_for('history') }}">{{ msg('history.reset') }}</a>
+            </div>
+        </div>
+    </form>
+</section>
+<section class="account-panel history-panel" aria-labelledby="pgHistoryTotal">
+    <div class="history-results-header">
+        <h2 id="pgHistoryTotal">{{ msg('ux.saved_matching', count=matching_count) if saved_only else msg('history.total', count=history_count) }}</h2>
+        {% if records %}
+            <p class="history-range">{{ msg('ux.saved_range' if saved_only else 'history.range', first=first, last=last, count=matching_count) }}</p>
+        {% endif %}
+    </div>
+    {% if records %}
+        {% set columns = ['history.number', 'result.ml', 'score.title', 'guest.risk', 'ux.history_analyzed'] %}
+        {% set risk_themes = {
+            "Likely Legitimate": "green",
+            "Suspicious - Review Required": "amber",
+            "Potential Phishing": "red"
+        } %}
+        <table class="history-table" role="table" aria-labelledby="pgHistoryTotal">
+            <thead role="rowgroup">
+                <tr role="row">
+                    {% for column in columns %}<th scope="col" role="columnheader">{{ msg(column) }}</th>{% endfor %}
+                </tr>
+            </thead>
+            <tbody role="rowgroup">
+                {% for record in records %}
+                <tr role="row" class="archive-{{ risk_themes.get(record['risk_level'], 'neutral') }}">
+                    {% set cells = [
+                        loop.index,
+                        term_msg('prediction', record['ml_prediction']),
+                        record['trust_score'],
+                        term_msg('classification', record['risk_level']),
+                        record['created_at']
+                    ] %}
+                    {% for cell in cells %}
+                    <td role="cell">
+                        <span class="history-cell-label" aria-hidden="true">{{ msg(columns[loop.index0]) }}</span>
+                        {% if loop.index == 3 %}
+                            {% if cell is not none %}
+                                <bdi dir="ltr">{{ cell }} / 100</bdi>
+                            {% else %}
+                                {{ msg('history.not_recorded') }}
+                            {% endif %}
+                        {% elif loop.index == 4 %}
+                            <span class="history-risk-label">{{ cell }}</span>
+                        {% elif loop.index == 5 %}
+                            <bdi dir="ltr">{{ cell }}</bdi>
+                            {% if record['report_key'] %}
+                            <div><a class="history-report-link" href="{{ url_for('saved_reports.view', report_key=record['report_key']) }}">{{ msg('saved.open') }}</a></div>
+                            {% endif %}
+                        {% else %}
+                            {{ cell }}
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if last_page > 1 %}
+            <nav class="history-pagination" aria-label="{{ t('history.pagination') }}" data-i18n-aria-label="history.pagination">
+                <button class="history-button" type="submit" form="pgHistoryFilters" name="page" value="{{ page - 1 }}"{% if page == 1 %} disabled{% endif %}>
+                    {{ msg('history.previous') }}
+                </button>
+                <span>{{ msg('history.page', page=page, total=last_page) }}</span>
+                <button class="history-button" type="submit" form="pgHistoryFilters" name="page" value="{{ page + 1 }}"{% if page == last_page %} disabled{% endif %}>
+                    {{ msg('history.next') }}
+                </button>
+            </nav>
+        {% endif %}
+    {% elif saved_only and not (filters.q or filters.risk or filters['from'] or filters['to']) %}
+        <div class="history-empty">
+            <h3>{{ msg('ux.no_saved_reports') }}</h3>
+            <p>{{ msg('ux.save_next') }}</p>
+            <div class="account-actions"><a href="{{ url_for('home', _anchor='pgAnalyzer') }}">{{ msg('ux.analyze_email') }}</a></div>
+        </div>
+    {% elif history_count == 0 %}
+        <div class="history-empty">
+            <h3>{{ msg('history.empty') }}</h3>
+            <p>{{ msg('history.empty_help') }}</p>
+            <div class="account-actions"><a href="{{ url_for('home') }}">{{ msg('history.back') }}</a></div>
+        </div>
+    {% else %}
+        <div class="history-empty">
+            <h3>{{ msg('history.no_matches') }}</h3>
+            <p>{{ msg('history.no_matches_help') }}</p>
+            <div class="account-actions"><a href="{{ url_for('history', scope='saved') if saved_only else url_for('history') }}">{{ msg('history.reset') }}</a></div>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

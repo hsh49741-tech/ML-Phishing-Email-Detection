@@ -1,0 +1,125 @@
+{% extends "public_base.html" %}
+{% from "_frontend_macros.html" import ui_icon %}
+{% from "_public_components.html" import feature, steps, next_action with context %}
+{% set title_key = 'public.home' %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <h1>{{ msg('public.headline') }}</h1>
+      <p class="lead">{{ msg('ux.home_intro') }}</p>
+      <ul class="hero-methods" aria-label="{{ t('public.input_table') }}" data-i18n-aria-label="public.input_table">
+        <li>{{ ui_icon('clipboard-paste') }} {{ msg('upload.manual') }}</li>
+        <li>{{ ui_icon('file-text') }} <bdi dir="ltr">.eml / .msg</bdi></li>
+        <li>{{ ui_icon('scan-text') }} {{ msg('upload.screenshot') }}</li>
+      </ul>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('public_site.analyzer') }}">{{ ui_icon('mail-search') }} {{ msg('reference.analyze') }}</a>
+        <a class="btn btn-lg" href="{{ url_for('public_site.upload') }}">{{ ui_icon('upload') }} {{ msg('reference.upload') }}</a>
+      </div>
+      {% if not account_authenticated %}<p class="hero-note">{{ msg('reference.guest_note') }}</p>{% endif %}
+    </div>
+    <figure class="preview" aria-labelledby="public-example-heading">
+      <div class="preview-head">
+        <span id="public-example-heading" class="preview-title">{{ ui_icon('shield-check') }} {{ msg('workspace.assessment') }}</span>
+        <span class="preview-tag">{{ msg('public.sample') }}</span>
+      </div>
+      <div class="preview-body risk-high">
+        <div class="preview-summary">
+          <div class="score-ring" dir="ltr" aria-label="{{ t('score.title') }}">
+            <svg viewBox="0 0 132 132" aria-hidden="true">
+              <circle class="track" cx="66" cy="66" r="54" fill="none" stroke-width="12"/>
+              <circle class="value" cx="66" cy="66" r="54" pathLength="100" stroke-dasharray="100" stroke-dashoffset="{{ 100 - example.score }}" fill="none" stroke-width="12" stroke-linecap="round"/>
+            </svg>
+            <div class="label"><div><div class="num">{{ example.score }}</div><div class="den">/100</div></div></div>
+          </div>
+          <div class="preview-meta">
+            <span class="badge badge-danger">{{ msg('classification.phishing') }}</span>
+            <div class="preview-subject"><bdi>{{ example.subject }}</bdi></div>
+            <p class="preview-from">{{ msg('guest.sender') }} <bdi dir="ltr">{{ example.sender }}</bdi></p>
+          </div>
+        </div>
+        <h2 class="preview-findings-title">{{ msg('reference.warning_signs') }}</h2>
+        <ul class="finding-list">
+          {% for key, kind, icon, evidence, points in example.findings %}
+          <li class="finding">
+            <span class="finding-sev {{ 'sev-high' if kind == 'technical' else 'sev-medium' }}">{{ ui_icon(icon) }}</span>
+            <div class="finding-body">
+              <div class="finding-title">{{ msg('reference.' ~ key) }} <span class="kind-tag {{ kind }}">{{ msg('reference.' ~ kind) }}</span></div>
+              <p>{{ msg('reference.' ~ key ~ '_copy') }}</p>
+              <div class="evidence-line"><bdi>{{ evidence }}</bdi><span class="points" dir="ltr">−{{ points }}</span></div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        <dl class="preview-breakdown">
+          {% for key, value in [('base', 100), ('rules', '−' ~ example.rules), ('model_deduction', '−' ~ example.model), ('final', example.score ~ '/100')] %}
+          <div><dt>{{ msg('reference.' ~ key) }}</dt><dd dir="ltr">{{ value }}</dd></div>
+          {% endfor %}
+        </dl>
+      </div>
+      <figcaption class="preview-caption">{{ msg('reference.sample_note') }}</figcaption>
+    </figure>
+  </div>
+</section>
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head"><h2>{{ msg('public.checked') }}</h2></div>
+    <div class="feature-grid">
+      {{ feature('at-sign', 'public.sender', 'public.sender_copy') }}
+      {{ feature('link', 'public.links', 'public.links_copy') }}
+      {{ feature('paperclip', 'reference.metadata', 'public.metadata_copy') }}
+      {{ feature('scan-text', 'public.content', 'public.content_copy') }}
+      {{ feature('cpu', 'public.ml', 'public.ml_copy') }}
+      {{ feature('gauge', 'reference.score_evidence', 'public.score_copy') }}
+    </div>
+    <p class="section-link"><a href="{{ url_for('public_site.features') }}">{{ msg('reference.all_features') }} {{ ui_icon('arrow-right', 'icon-dir') }}</a></p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="section-head"><h2>{{ msg('public.workflow') }}</h2></div>
+    {{ steps() }}
+    <p class="section-link"><a href="{{ url_for('public_site.method') }}">{{ msg('reference.read_method') }} {{ ui_icon('arrow-right', 'icon-dir') }}</a></p>
+  </div>
+</section>
+<section class="section section-alt">
+  <div class="container split split-top">
+    <article class="stack prose"><h2>{{ msg('reference.assistant') }}</h2>
+      <p>{{ msg('public.assistant_copy') }}</p>
+      <p>{{ msg('reference.assistant_modes') }}</p>
+      <button class="btn" type="button" aria-controls="aiChatBox" aria-expanded="false" onclick="toggleAIChat(this)">{{ ui_icon('bot') }} {{ msg('chat.title') }}</button>
+    </article>
+    <section class="card">
+      <div class="card-header"><h2 class="card-title">{{ ui_icon('shield-check') }} {{ msg('public.handling') }}</h2></div>
+      <ul class="info-rows card-body">
+        {% for icon, key in [('link','passive'), ('lock','assistant_privacy'), ('mail','guest_privacy'), ('history','account_privacy')] %}
+        <li class="info-row">{{ ui_icon(icon) }} <p>{{ msg('reference.' ~ key) }}</p></li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="band pg-awareness-band">
+      <span class="feature-icon">{{ ui_icon('graduation-cap') }}</span>
+      <div><h2>{{ msg('public.awareness_heading') }}</h2><p>{{ msg('public.awareness_lead') }}</p></div>
+      <a class="btn" href="{{ url_for('public_site.awareness') }}">{{ msg('reference.open_awareness') }}</a>
+    </div>
+  </div>
+</section>
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head"><h2>{{ msg('public.faq') }}</h2></div>
+    <div class="faq">
+      {% for key in ('account', 'score', 'files') %}
+      <details class="disclosure"><summary>{{ msg('public.faq_' ~ key) }} {{ ui_icon('chevron-down','chev') }}</summary>
+        <div class="disclosure-body"><p>{{ msg('public.answer_' ~ key) }}</p></div>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<div class="section"><div class="container">{{ next_action('reference.cta') }}</div></div>
+{% endblock %}

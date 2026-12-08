@@ -1,0 +1,46 @@
+From: Security Team <alerts@secure-bank.example>
+To: student@example.com
+Subject: New Login Notification
+Date: Mon, 12 Oct 2026 08:00:00 +0000
+X-PhishGuard-Synthetic: yes
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="PHISHGUARD-SYNTHETIC-OUTER"
+
+--PHISHGUARD-SYNTHETIC-OUTER
+Content-Type: multipart/alternative;
+ boundary="PHISHGUARD-SYNTHETIC-ALTERNATIVE"
+
+--PHISHGUARD-SYNTHETIC-ALTERNATIVE
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Hello,
+
+A new login was detected on your account.
+If this was not you, contact support through the official website.
+This is a synthetic example. No action is required.
+
+Regards,
+Security Team
+
+--PHISHGUARD-SYNTHETIC-ALTERNATIVE
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<p>Hello,<br><br>A new login was detected on your account.<br>If this was not=
+ you, contact support through the official website.<br>This is a synthetic ex=
+ample. No action is required.<br><br>Regards,<br>Security Team</p>
+
+--PHISHGUARD-SYNTHETIC-ALTERNATIVE--
+
+--PHISHGUARD-SYNTHETIC-OUTER
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="synthetic-attachment.bin"
+MIME-Version: 1.0
+
+U3ludGhldGljIE1JTUUgZml4dHVyZS4gaHR0cHM6Ly9hdHRhY2htZW50LmV4YW1wbGUvaWdub3Jl
+ZA==
+
+--PHISHGUARD-SYNTHETIC-OUTER--

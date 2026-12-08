@@ -1,0 +1,23 @@
+{% extends "base_auth.html" %}
+{% from "_auth_fields.html" import password_field with context %}
+
+{% set title_key = 'auth.login' %}
+{% block heading %}{{ msg('auth.sign_in') }}{% endblock %}
+{% block introduction %}{{ msg('auth.login_intro') }}{% endblock %}
+
+{% block form %}
+    <form class="auth-form" method="POST" action="{{ url_for('login') }}">
+        <div class="auth-field">
+            <label for="email">{{ msg('auth.address') }}</label>
+            <input id="email" name="email" type="email" dir="ltr" required autocomplete="email">
+        </div>
+        {{ password_field("password", "auth.password", "current-password") }}
+        <a class="auth-recovery" href="{{ url_for('forgot_password') }}">{{ msg('auth.forgot') }}</a>
+        <button class="auth-submit" type="submit">{{ msg('auth.sign_in') }}</button>
+    </form>
+{% endblock %}
+
+{% block footer %}
+    <p>{{ msg('auth.new_here') }} <a href="{{ url_for('register') }}">{{ msg('auth.create') }}</a></p>
+    <p class="auth-guest-entry"><a data-i18n="auth.guest_cta" href="{{ url_for('guest_scan.quick_scan') }}">{{ t('auth.guest_cta') }}</a></p>
+{% endblock %}

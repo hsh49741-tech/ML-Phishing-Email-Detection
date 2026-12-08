@@ -1,0 +1,36 @@
+/* Email file batches */
+.bulk-panel { margin-block-end: 1rem; max-inline-size: 52rem; }
+.bulk-panel .auth-field { margin-block: 12px; }
+.bulk-panel :is(.bulk-help,.bulk-privacy) { font-size: var(--fs-sm); line-height: 1.55; }
+.bulk-panel .bulk-help { margin-block: 6px 0; }
+.bulk-panel .bulk-privacy { margin-block: 6px 14px; max-inline-size: 66ch; }
+.bulk-panel #bulk-status:empty { margin: 0; }
+.bulk-panel input[type="file"] { inline-size: 100%; max-inline-size: 100%; min-inline-size: 0; color: var(--auth-text); }
+.bulk-panel input::file-selector-button { padding: .5rem .7rem; margin-inline-end: .5rem; border-radius: .35rem; }
+.bulk-confirm {
+    display: flex;
+    align-items: flex-start;
+    gap: .65rem;
+    margin-block-start: 12px;
+    min-block-size: 44px;
+    padding: 10px 12px;
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    cursor: pointer;
+}
+.bulk-confirm input { flex: none; inline-size: 1.05rem; block-size: 1.05rem; accent-color: var(--auth-accent); }
+.bulk-panel .account-actions { align-items: start; }
+.bulk-panel .auth-submit { inline-size: auto; }
+.bulk-panel .auth-submit:disabled { opacity: .65; cursor: default; }
+.bulk-results-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .85rem; padding: 0; list-style: none; }
+.bulk-results-list li { padding: .9rem; min-inline-size: 0; border: 1px solid var(--auth-line); border-radius: .6rem; overflow-wrap: anywhere; }
+.bulk-results-list h3 { font-size: 1rem; margin-block: 0 .5rem; }
+.bulk-results-list .bulk-file-error { color: #ffc1cb; }
+.bulk-results-list dl { margin-block-end: 0; }
+.bulk-results-list dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; margin-block: .25rem; }
+.bulk-results-list dd { margin: 0; }
+.bulk-results-list [data-category="classification.legitimate"] { color: #9ae5c3; }
+.bulk-results-list [data-category="classification.review"] { color: #ffcf88; }
+.bulk-results-list [data-category="classification.phishing"] { color: #ffb2bd; }

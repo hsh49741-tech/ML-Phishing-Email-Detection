@@ -1,0 +1,37 @@
+{% from "_frontend_macros.html" import brand, ui_icon %}
+<header class="pg-site-header" data-public-header>
+  <div class="pg-header-inner">
+    <div class="pg-header-brand">
+      {{ brand(url_for('public_site.landing')) }}
+      {% if pg_admin_shell %}<span class="pg-header-role">{{ msg('admin.title') }}</span>{% endif %}
+      <button class="btn btn-ghost pg-open-rail" type="button" aria-controls="pgAppRail" aria-expanded="false" hidden>{{ ui_icon('menu') }}{{ msg('ux.navigation_menu') }}</button>
+    </div>
+    <dialog id="pgAppRail" class="pg-header-navigation" aria-label="{{ t('ux.navigation_menu') }}" data-i18n-aria-label="ux.navigation_menu" open>
+      <button class="btn btn-ghost pg-close-rail" type="button" aria-label="{{ t('appearance.nav_close') }}" data-i18n-aria-label="appearance.nav_close" hidden>{{ ui_icon('x') }}</button>
+      <nav class="site-nav pg-site-nav" aria-label="{{ t('ux.public_nav') }}" data-i18n-aria-label="ux.public_nav">
+        {% for item in public_links %}
+        <a href="{{ url_for(item.endpoint) }}"{% if public_page == item.key %} aria-current="page"{% endif %}>{{ msg(item.label) }}</a>
+        {% endfor %}
+      </nav>
+
+    </dialog>
+    <div class="pg-header-actions">
+      {% include "_appearance_tools.html" %}
+      {% if account_authenticated %}
+        <a class="btn btn-primary" href="{{ url_for('user_dashboard.view') }}">{{ msg('ux.open_workspace') }}</a>
+        <details class="pg-header-account">
+          <summary class="btn btn-ghost" aria-label="{{ t('workspace.nav_account') }}" data-i18n-aria-label="workspace.nav_account">{{ ui_icon('user') }}<span class="pg-header-label">{{ msg('workspace.nav_account') }}</span>{{ ui_icon('chevron-down') }}</summary>
+          <div class="pg-header-popover">
+            <a href="{{ url_for('account.profile') }}">{{ msg('account.title') }}</a>
+            <a href="{{ url_for('account.settings') }}">{{ msg('settings.title') }}</a>
+            {% if is_admin %}<a href="{{ url_for('admin.dashboard') }}"{% if pg_admin_shell %} aria-current="location"{% endif %}>{{ msg('admin.title') }}</a>{% endif %}
+          </div>
+        </details>
+        <form class="pg-header-logout" action="{{ url_for('logout') }}" method="POST"><button class="btn" type="submit">{{ msg('ux.log_out') }}</button></form>
+      {% else %}
+        <a class="btn btn-ghost" href="{{ url_for('login') }}"{% if request.endpoint == 'login' %} aria-current="page"{% endif %}>{{ msg('ux.log_in') }}</a>
+        <a class="btn btn-primary" href="{{ url_for('register') }}"{% if request.endpoint == 'register' %} aria-current="page"{% endif %}>{{ msg('auth.create') }}</a>
+      {% endif %}
+    </div>
+  </div>
+</header>

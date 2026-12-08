@@ -1,0 +1,88 @@
+{% extends "account_base.html" %}
+{% from "_auth_fields.html" import password_field with context %}
+{% set title_key = 'settings.title' %}
+{% set intro_key = 'settings.intro' %}
+{% block extra_styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace_completion.css') }}">{% endblock %}
+{% block content %}
+{% if message or not settings_ready() %}<div class="auth-messages" role="alert"><p>{{ msg(message or 'settings.unavailable') }}</p></div>{% endif %}
+{% set csrf = settings_csrf_token() %}
+<div class="account-grid pg-settings-layout">
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">{{ msg('appearance.label') }}</h2></div>
+    <div class="card-body stack">
+      <p>{{ msg('appearance.browser_preference') }}</p>
+      <div class="pg-settings-appearance" role="group" aria-label="{{ t('appearance.label') }}">
+        {% for choice in ('light','dark','system') %}<button type="button" class="btn" data-theme-choice="{{ choice }}" aria-pressed="false">{{ msg('appearance.' ~ choice) }}</button>{% endfor %}
+      </div>
+      {% if settings_ready() %}
+      <form class="account-settings-form" method="post" action="{{ url_for('account.settings') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="action" value="motion">
+        <fieldset class="fieldset"><legend>{{ msg('settings.motion_heading') }}</legend><p>{{ msg('settings.motion_detail') }}</p>
+          <div class="account-choices">{% for mode in ('system','reduced','full') %}<label><input type="radio" name="motion" value="{{ mode }}" {% if motion() == mode %}checked{% endif %}>{{ msg('settings.motion_' ~ mode) }}</label>{% endfor %}</div>
+        </fieldset>
+        <button class="btn btn-primary" type="submit">{{ msg('settings.motion_save') }}</button>
+      </form>
+      {% endif %}
+    </div>
+  </section>
+  {% if settings_ready() %}
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">{{ msg('settings.language_heading') }}</h2></div>
+    <div class="card-body"><form class="account-settings-form" method="post" action="{{ url_for('account.settings') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="action" value="language">
+      <fieldset class="fieldset" aria-label="{{ t('settings.language_heading') }}"><p>{{ msg('settings.language_detail') }}</p>
+        <div class="account-choices">
+          <label><input type="radio" name="language" value="en" {% if language() == 'en' %}checked{% endif %}><span lang="en">English</span></label>
+          <label><input type="radio" name="language" value="ar" {% if language() == 'ar' %}checked{% endif %}><span lang="ar">العربية</span></label>
+        </div>
+      </fieldset>
+      <button class="btn btn-primary" type="submit">{{ msg('settings.language_save') }}</button>
+    </form></div>
+  </section>
+  {% endif %}
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">{{ msg('completion.voice') }}</h2></div>
+    <div class="card-body stack"><p>{{ msg('completion.voice_copy') }}</p>
+      <form id="voice-settings" class="stack-sm">
+        <select name="voice" class="input" aria-label="{{ t('completion.voice') }}">
+          <option value="on">{{ msg('completion.voice_on') }}</option><option value="off">{{ msg('completion.voice_off') }}</option>
+        </select>
+        <button type="submit" class="btn btn-primary">{{ msg('completion.save_settings') }}</button>
+      </form><p id="voice-settings-status" role="status"></p>
+    </div>
+  </section>
+  {% if settings_ready() %}
+  <section class="card pg-settings-password" id="change-password">
+    <div class="card-header"><h2 class="card-title">{{ msg('settings.password_heading') }}</h2></div>
+    <div class="card-body stack"><p>{{ msg('settings.password_intro') }}</p>
+      <form class="auth-form account-settings-form" method="post" action="{{ url_for('account.settings') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="action" value="password">
+        {{ password_field('current_password', 'settings.current_password', 'current-password') }}
+        {{ password_field('new_password', 'auth.new_password', 'new-password', 12, 'settings.password_length', max_length=1024) }}
+        {{ password_field('confirm_password', 'auth.confirm_new', 'new-password', 12, max_length=1024) }}
+        <button class="btn btn-primary" type="submit">{{ msg('settings.password_submit') }}</button>
+      </form>
+    </div>
+  </section>
+  {% endif %}
+  <section class="card pg-settings-privacy"><div class="card-header"><h2 class="card-title">{{ msg('settings.privacy_title') }}</h2></div>
+    <div class="card-body stack"><p>{{ msg('settings.privacy_account') }}</p><p>{{ msg('settings.privacy_guest') }}</p></div>
+  </section>
+</div>
+<section class="card card-danger completion-section" id="delete-account" aria-labelledby="delete-title">
+  <div class="card-header"><h2 class="card-title" id="delete-title">{{ msg('completion.delete_account') }}</h2></div>
+  <div class="card-body stack">
+    {% if not config.get('ENABLE_ACCOUNT_DELETION') %}<p>{{ msg('completion.deletion_disabled') }}</p>
+    {% elif is_admin %}<p>{{ msg('completion.deletion_protected') }}</p>
+    {% elif settings_ready() %}
+      <p>{{ msg('completion.deletion_effect') }}</p>
+      <form class="stack auth-form" method="post" action="{{ url_for('account.delete_account') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        {{ password_field('delete_password', 'settings.current_password', 'current-password', max_length=1024) }}
+        <label class="stack-sm">{{ msg('completion.type_delete') }}<input class="input" type="text" name="confirm_delete" dir="ltr" pattern="DELETE" maxlength="6" autocomplete="off" required></label>
+        <button type="submit" class="btn btn-danger">{{ msg('completion.delete_account') }}</button>
+      </form>
+    {% else %}<p>{{ msg('settings.unavailable') }}</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

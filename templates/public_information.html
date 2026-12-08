@@ -1,0 +1,23 @@
+{% extends "public_base.html" %}
+{% from "_public_components.html" import page_hero with context %}
+{% set title_key = 'reference.' ~ topic %}
+{% block content %}
+{{ page_hero(title_key, title_key ~ '_lead') }}
+<section class="section page-body">
+  <div class="container">
+    <article class="card pg-policy-card">
+      <div class="card-body prose stack">
+        {% for heading, copy in sections %}
+          <h2>{{ msg('reference.' ~ heading) }}</h2>
+          <p>{{ msg('reference.' ~ copy) }}</p>
+        {% endfor %}
+        <div class="hero-actions">
+        {% for endpoint, label in actions %}
+          <a class="btn{{ ' btn-primary' if loop.first else '' }}" href="{{ url_for(endpoint) }}">{{ msg(label) }}</a>
+        {% endfor %}
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% from "_frontend_macros.html" import brand %}
+<footer class="site-footer{{ ' pg-workspace-footer' if workspace_footer|default(false) else '' }}">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="stack-sm">
+        {{ brand(url_for('public_site.landing')) }}
+        <p class="text-2 footer-about">{{ msg('public.footer_about') }}</p>
+        <p class="text-2">{{ msg('reference.owner') }}</p>
+      </div>
+      <div>
+        <h2 class="footer-heading">{{ msg('public.product') }}</h2>
+        <ul>{% for item in public_links if item.key in ('analyzer', 'features', 'method') %}<li><a href="{{ url_for(item.endpoint) }}">{{ msg(item.label) }}</a></li>{% endfor %}</ul>
+      </div>
+      <div>
+        <h2 class="footer-heading">{{ msg('public.resources') }}</h2>
+        <ul>{% for item in public_links if item.key in ('awareness', 'about') %}<li><a href="{{ url_for(item.endpoint) }}">{{ msg(item.label) }}</a></li>{% endfor %}
+          {% for topic in ('security', 'support') %}
+          <li><a href="{{ url_for('public_site.information', topic=topic) }}">{{ msg('reference.' ~ topic) }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-heading">{{ msg('reference.legal') }}</h2>
+        <ul>{% for topic in ('privacy', 'terms', 'acceptable-use') %}
+          <li><a href="{{ url_for('public_site.information', topic=topic) }}">{{ msg('reference.' ~ topic|replace('-', '_')) }}</a></li>
+        {% endfor %}</ul>
+      </div>
+    </div>
+    <div class="footer-bottom"><span>{{ msg('public.copyright') }}</span><span>{{ msg('reference.flask_edition') }}</span></div>
+  </div>
+</footer>

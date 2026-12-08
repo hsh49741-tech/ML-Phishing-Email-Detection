@@ -1,0 +1,15 @@
+{% macro workspace_shell(pg_shell_title, pg_admin_shell=false, pg_in_analyzer=false) %}
+{% if account_authenticated %}
+<div class="app pg-auth-workspace{{ ' is-collapsed' if request.cookies.get('pg_sidebar') == 'collapsed' else '' }}" id="pgWorkspaceShell">
+    {% include "_app_rail.html" %}
+    <div class="main-col">
+        {% include "_app_topbar.html" %}
+        {{ caller() }}
+        {% include "_workspace_footer.html" %}
+    </div>
+</div>
+{% else %}
+    {% include "_public_header.html" %}
+    {{ caller() }}
+{% endif %}
+{% endmacro %}

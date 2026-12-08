@@ -1,0 +1,43 @@
+{% extends "account_base.html" %}
+{% from "_frontend_macros.html" import ui_icon %}
+{% set title_key = 'shell.assistant' %}
+{% set account_heading_in_content = true %}
+{% set standalone_assistant = true %}
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace_completion.css') }}">
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/assistant_page.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<header class="page-header"><div><h1>{{ msg(title_key) }}</h1><p>{{ msg('completion.assistant_intro') }}</p></div>
+<button type="button" id="new-conversation" class="btn btn-primary">{{ msg('completion.new_conversation') }}</button></header>
+<div class="completion-grid completion-assistant-grid" id="assistant-workspace" data-chat="{{ url_for('chat') }}" data-provider="{{ url_for('workspace_pages.assistant_status') }}">
+  <aside class="card"><div class="card-header"><h2 class="card-title">{{ ui_icon('bot') }} {{ msg('completion.conversations') }}</h2></div>
+    <div class="card-body stack"><p>{{ msg('completion.conversation_privacy') }}</p><div id="assistant-threads" class="stack-sm"></div></div>
+  </aside>
+  <section class="card assistant-dialogue">
+    <div class="card-header completion-card-header">
+      <h2 class="card-title"><img src="{{ url_for('static', filename='reference/img/guardian-idle.svg') }}" alt="" width="36" height="36">{{ msg('chat.title') }}</h2>
+      <span class="badge" id="assistant-provider" role="status">{{ msg('completion.provider_check') }}</span>
+    </div>
+    <div class="card-body stack">
+      <div id="assistant-transcript" role="log" class="assistant-transcript" aria-label="{{ t('chat.log') }}" tabindex="0"></div>
+      <div class="cluster" id="assistant-suggestions">
+        {% for topic in ('sender','links','attachments','requests') %}
+        <button type="button" class="btn btn-sm" data-topic="{{ topic }}">{{ msg('reference.topic_' ~ topic) }}</button>
+        {% endfor %}
+      </div>
+      <form id="assistant-composer" class="stack-sm">
+        <label for="assistant-message">{{ msg('chat.input') }}</label>
+        <div class="assistant-input"><input id="assistant-message" type="text" class="input" dir="auto" maxlength="2000" required><button class="btn btn-primary" type="submit">{{ msg('chat.send') }}</button></div>
+      </form>
+      <div class="cluster">
+        <button type="button" class="btn btn-sm" id="assistant-speak" disabled>{{ msg('completion.speak') }}</button>
+        <button type="button" class="btn btn-sm" id="assistant-stop">{{ msg('robot.stop') }}</button>
+      </div>
+      <p id="assistant-note" role="status"></p>
+    </div>
+  </section>
+</div>
+{% endblock %}

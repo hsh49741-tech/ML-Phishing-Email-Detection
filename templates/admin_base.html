@@ -1,0 +1,7 @@
+{% extends "account_base.html" %}
+{% block extra_styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+{% block content %}
+    {% block admin_content %}{% endblock %}
+{% endblock %}
