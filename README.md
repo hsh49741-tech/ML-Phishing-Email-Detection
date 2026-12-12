@@ -1,6 +1,8 @@
-# PhishGuard
+# Machine Learning-Based Phishing Email Detection Using Content and URL Analysis
 
 PhishGuard is a Flask application that helps students and everyday email users assess suspicious messages and understand the evidence behind the result. It combines a trained text classifier with separate sender, domain, link and content checks. The report explains the indicators and suggests actions the user can take.
+
+[Portfolio presentation](docs/portfolio.md)
 
 ## Features
 
